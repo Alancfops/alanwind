@@ -1,6 +1,6 @@
 # Spec: sintaxe do look
 
-Status: **em revisão** (D200; antes aprovado pelo Alan em 2026-12-01) ·
+Status: **aprovado** (pelo Alan em 2026-12-01, de novo depois da D200) ·
 Decisões de origem: D7, D13,
 D15 a D20,
 D23, D26 a D31, D33 a D38, D41 a D45, D49, D58, D59, D61 a D63, D66, D77, D78,
@@ -1063,8 +1063,8 @@ Notas:
 
 ## 11. Ainda não definido
 
-Status do documento: **em revisão** (D200). Não há lacunas: as perguntas das
-rodadas anteriores foram respondidas nas D136 a D139.
+Status do documento: **aprovado**. Não há lacunas: as perguntas das rodadas
+anteriores foram respondidas nas D136 a D139.
 
 ### 11.1 Lacunas (viram pergunta ao Alan)
 

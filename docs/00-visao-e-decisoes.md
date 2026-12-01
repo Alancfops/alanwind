@@ -389,6 +389,14 @@ Direções sugeridas na conversa, sem decisão do Alan:
   `alanwind.config`.
 - **Doc gerada a partir do código** (tokens e utilitários numa única fonte) e
   **exemplos da doc rodando como testes no CI**.
+- **Referências visuais enviadas pelo Alan (2026-12-01)**, para tirar ideias
+  na hora de fazer a parte web e o site. O Alan quer o visual **bem bonito,
+  diferente e com identidade própria**; as referências são inspiração, não
+  modelo a copiar:
+  - Bulma: <https://bulma.io/>
+  - StyleX: <https://stylexjs.com/>
+  - Tailwind CSS: <https://tailwindcss.com/>
+  - Bootstrap: <https://getbootstrap.com/>
 - Ferramenta sugerida: Astro Starlight ou Docusaurus no começo, migrando o
   visual para o próprio alanwind aos poucos (dogfooding). Hospedagem gratuita é
   possível (GitHub Pages, Vercel, Netlify), a escolher depois.
@@ -681,7 +689,8 @@ Pode esperar:
 - 2026-12-01 (Claude Code): resto que começa com dígito depois de `bg-`
   ou `text-` gera `AW101` (D199). O Alan reaprovou `sintaxe.md` (R75).
 - 2026-12-01 (Claude Code): variante descartada inteira só mostra o erro da
-  variante, sem diagnóstico dos itens de dentro (D200).
+  variante, sem diagnóstico dos itens de dentro (D200). O Alan reaprovou
+  `sintaxe.md` (R76) e mandou referências visuais para a web (seção 6).
 
 ## 11. Vocabulário base (rascunho em construção)
 

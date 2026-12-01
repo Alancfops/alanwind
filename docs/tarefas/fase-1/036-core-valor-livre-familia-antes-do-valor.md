@@ -96,6 +96,12 @@ resolvedor; quem decide é o registro do vocabulário (fonte única).
 - [ ] Os valores livres válidos das seções 7 e 5 continuam com a mesma IR.
 - [ ] `pnpm test`, `pnpm typecheck`, `biome ci` e Knip passam (sem export
       nem arquivo sobrando de `parser/free-value.ts`).
+- [ ] R76 (D200) também para os erros do parser: variante descartada
+      inteira (`AW004` ou `AW202`) só gera o diagnóstico da variante; os
+      erros de sintaxe de dentro (`AW003`, `AW006`, `AW007`, `AW010`) não
+      saem. Como o parser não sabe se a variante é conhecida, quem descarta
+      esses diagnósticos é o resolvedor (ampliação pedida pelo revisor da
+      028; decisão da orquestração).
 - [ ] Todo valor esperado nos testes vem da spec (`sintaxe.md`), nunca da
       saída da implementação (skill `teste-de-ouro`).
 
@@ -132,6 +138,10 @@ Pelo `resolveLook`, com o tema padrão, posições `[início,fim)`:
     sob `[hover]` e `AW008[12,19)`.
   - `hover(align=left)` → só `AW009[6,16)` (variante esvaziada por erro
     interno só gera o erro interno, notas da D188).
+- **Variante descartada inteira** (R76, D200): `hoover(w=10rem)` → só
+  `AW004[0,15)`; `dark(light(w=10rem))` → só `AW202[5,19)`; `hoover(w=)` →
+  só `AW004[0,10)`; `hoover(dark())` → só `AW004[0,14)`;
+  `dark(light(hover:x))` → só `AW202[5,19)`.
 - **Valores válidos seguem iguais**: as linhas de valor livre da seção 7
   (`w=137`, `w=50%`, `margin-top=-8`, `bg=#e11d48/50`, `bg=#fff`,
   `bg=#e11d4880`, `border=3`...) com a IR traduzida pelo `tema.md`.
