@@ -160,7 +160,7 @@ próprios diferenciais**.
 | D98 | **Escalas restantes do tema padrão.** Tamanho (`w`, `h`, `size`): mesma escala do espaçamento, passos de 4, de 0 a 16 (`h-10` = 40), mais `w-full`/`h-full` (100%) e `w-screen`/`h-screen` (tela); fora da escala, valor livre (`w=137`, `w=50%`). Peso: `weight-regular` 400, `weight-medium` 500, `weight-bold` 700. Altura de linha (multiplica o `type-*`): `leading-tight` 1.25, `leading-normal` 1.5, `leading-loose` 1.75. Opacidade do elemento: `opacity-0`, `-25`, `-50`, `-75`, `-100`; a opacidade da cor (D31) usa os mesmos números. `round-full` = 9999. |
 | D99 | **Algoritmo da paleta só na fase de tema.** Na fase 1, o tema padrão guarda os valores prontos (D91, D95), inclusive os tons automáticos de `text-<papel>` (D92), já calculados. Paleta por tons, interpolação e recálculo de `-soft`/`-hover`/`on-` (D33, D35) entram junto com o tema customizável. |
 | D100 | **Formato dos atalhos**: objeto `define` dentro de `defineConfig` no `alanwind.config.ts`. Ex.: `export default defineConfig({ define: { btn: 'bg-primary text-on-primary pad-4 round-md' } })`. Substitui a forma de chamada `define('btn', ...)` usada como exemplo na D36. |
-| D101 | **Conteúdo dos atalhos**: podem ter variantes (`hover(...)`) e usar outros atalhos. Ciclo entre atalhos (`a` usa `b`, `b` usa `a`) é erro ao carregar o tema. O nome de um atalho não pode coincidir com uma classe existente. |
+| D101 | **Conteúdo dos atalhos**: podem ter variantes (`hover(...)`) e usar outros atalhos. Ciclo entre atalhos (`a` usa `b`, `b` usa `a`) é erro ao carregar o tema. O nome de um atalho não pode coincidir com uma classe existente. *Ajuste (D202): a mensagem do `AW301` mostra o ciclo inteiro.* |
 | D102 | **Formato W3C Design Tokens adiado.** O tema fica em TypeScript puro; importar e exportar no formato W3C pode vir com o theme builder do site. |
 | D103 | **Variantes `focus(...)`, `disabled(...)`, `light(...)` e `native(...)` confirmadas.** `focus` = elemento com foco (teclado ou leitor de tela); `disabled` = elemento desabilitado; `light` = exceção só no tema claro (par do `dark`); `native` = iOS e Android juntos (oposto de `web`). |
 | D104 | **Opacidade em cor livre com barra**: `bg=red-40/50`, `bg=#e11d48/50`. A barra só existe no valor livre; nos papéis continua o sufixo (`bg-primary-50`, D31). Resolve a ambiguidade entre tom e opacidade. |
@@ -261,6 +261,7 @@ próprios diferenciais**.
 | D199 | **Qualquer resto que começa com dígito depois de `bg-` ou `text-` é nome mal escrito.** Amplia a D198: `bg-1.5`, `bg-030` e `text-2xl` também geram `AW101`, não `AW102`. Regra única: começou com número depois do prefixo de cor, é `AW101`. `border-<n>` continua sendo espessura (R62). O Alan seguiu a recomendação da orquestração. |
 | D200 | **Variante descartada inteira só mostra o erro da variante.** Quando a variante inteira é descartada, por nome desconhecido (`hoover(w=10rem)` dá só `AW004`) ou por condições impossíveis (`dark(light(w=10rem))` dá só `AW202`), os itens de dentro não geram diagnóstico próprio (nem `AW008`, nem `AW101`). Segue a regra da variante não fechada, em que só sai o `AW001` (D188). O Alan seguiu a recomendação da orquestração. |
 | D201 | **Skill e agente `frontend` depois da fase 1.** Quando a fase 1 for concluída, criar a skill e o subagente `frontend`, baseados no alanwind, para ir validando a versão mobile no projeto do Alan (a cópia do ShadowPlatinum, D80). As falhas e as possíveis melhorias que ele encontrar viram registro: ele devolve um relatório à sessão principal (subagentes não falam entre si); a sessão principal manda o `documentador` anotar os achados em `docs/` e transforma falha confirmada em tarefa (planejador) ou pergunta ao Alan. O Alan deixou a escolha de quem anota com a orquestração. Ajusta a D71, que deixava o frontend só para a fase 5. |
+| D202 | **`AW301` mostra o ciclo inteiro.** A mensagem do erro de ciclo entre atalhos lista todos os atalhos do ciclo, começando e terminando no atalho do diagnóstico (`Ciclo entre atalhos: a -> b -> c -> a.`), em vez de só dois nomes. Atalho que usa a si mesmo dá `a -> a`. O Alan seguiu a recomendação da orquestração. Ajusta o modelo de mensagem da D101. |
 
 ### 3.1 Alvo técnico de referência (Expo SDK 58)
 
@@ -696,6 +697,8 @@ Pode esperar:
 - 2026-12-01 (Claude Code): skill e agente `frontend` depois da fase 1, para
   validar o mobile no ShadowPlatinum, com achados anotados pelo
   `documentador` (D201, ajusta a D71).
+- 2026-12-01 (Claude Code): a mensagem do `AW301` mostra o ciclo inteiro
+  de atalhos (D202). `sintaxe.md` volta a "em revisão" (R77).
 
 ## 11. Vocabulário base (rascunho em construção)
 
