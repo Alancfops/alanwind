@@ -80,7 +80,7 @@ function resolveClass(
     code: 'AW101',
     position,
     args: [name],
-    suggestion: suggestClosest(name, vocabulary.classNames),
+    suggestion: suggestClosest(name, vocabulary.suggestionCandidates(name)),
   });
 }
 

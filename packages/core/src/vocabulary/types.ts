@@ -59,8 +59,20 @@ export interface FreeFormDefinition {
   ) => Rejection | undefined;
 }
 
+/**
+ * Classes whose last part is an open number (`lines-3`), so they cannot be
+ * listed one by one. `family` is the text before the number (`lines`).
+ */
+export interface ClassPattern {
+  readonly family: string;
+  readonly match: (name: string) => ClassDefinition | undefined;
+  /** Valid class names `name` may have meant (`line-2` -> `lines-2`). */
+  readonly candidates: (name: string) => readonly string[];
+}
+
 export interface ClassFamily {
   readonly classes: readonly ClassDefinition[];
+  readonly patterns?: readonly ClassPattern[];
   readonly freeForms: readonly FreeFormDefinition[];
   /** Names the family recognizes but refuses (`pad-17`, `bg-banana`...). */
   readonly reject?: (

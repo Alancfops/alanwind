@@ -10,14 +10,18 @@ import { spacingFamily } from './spacing.js';
 import type {
   ClassDefinition,
   ClassFamily,
+  ClassPattern,
   FreeFormDefinition,
   Rejection,
 } from './types.js';
 import { typographyFamily } from './typography.js';
 
 export interface Vocabulary {
-  /** Every class name, as candidates for suggestions (R51). */
-  readonly classNames: readonly string[];
+  /**
+   * Class names that `name` may have meant (R51): every listed class, plus
+   * the one each pattern builds from `name`.
+   */
+  suggestionCandidates: (name: string) => readonly string[];
   /** Every text accepted before `=`, as candidates for suggestions. */
   readonly freeFamilies: readonly string[];
   findClass: (name: string) => ClassDefinition | undefined;
@@ -35,8 +39,13 @@ export interface Vocabulary {
 export function createVocabulary(families: readonly ClassFamily[]): Vocabulary {
   const classes = new Map<string, ClassDefinition>();
   const freeForms = new Map<string, FreeFormDefinition>();
+  const patterns: ClassPattern[] = [];
   const prefixes = new Set<string>();
   for (const family of families) {
+    for (const pattern of family.patterns ?? []) {
+      patterns.push(pattern);
+      prefixes.add(pattern.family);
+    }
     for (const definition of family.classes) {
       classes.set(definition.name, definition);
       addPrefixes(prefixes, definition.name);
@@ -44,9 +53,12 @@ export function createVocabulary(families: readonly ClassFamily[]): Vocabulary {
     for (const form of family.freeForms) freeForms.set(form.family, form);
   }
   return {
-    classNames: [...classes.keys()],
+    suggestionCandidates: (name) => [
+      ...classes.keys(),
+      ...patterns.flatMap((pattern) => pattern.candidates(name)),
+    ],
     freeFamilies: [...freeForms.keys()],
-    findClass: (name) => classes.get(name),
+    findClass: (name) => classes.get(name) ?? findByPattern(patterns, name),
     findFreeForm: (family) => freeForms.get(family),
     isFamily: (text) => prefixes.has(text),
     rejectClass: (name, theme) => {
@@ -57,6 +69,17 @@ export function createVocabulary(families: readonly ClassFamily[]): Vocabulary {
       return undefined;
     },
   };
+}
+
+function findByPattern(
+  patterns: readonly ClassPattern[],
+  name: string,
+): ClassDefinition | undefined {
+  for (const pattern of patterns) {
+    const definition = pattern.match(name);
+    if (definition !== undefined) return definition;
+  }
+  return undefined;
 }
 
 // `pad-x-4` adds `pad`, `pad-x` and `pad-x-4`.
