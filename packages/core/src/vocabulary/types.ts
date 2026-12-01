@@ -60,8 +60,10 @@ export interface FreeFormDefinition {
 }
 
 /**
- * Classes whose last part is an open number (`lines-3`), so they cannot be
- * listed one by one. `family` is the text before the number (`lines`).
+ * Classes whose last part is a number: an open one (`lines-3`) that cannot be
+ * listed one by one, or a closed scale kept out of the class table for speed
+ * (the opacity of colors, `bg-primary-50`). `family` is the text before the
+ * number (`lines`) or the prefix (`bg`).
  */
 export interface ClassPattern {
   readonly family: string;

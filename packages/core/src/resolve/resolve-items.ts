@@ -90,11 +90,12 @@ function resolveFreeToken(
   vocabulary: Vocabulary,
 ): ResolvedClass | Diagnostic {
   const { family, value, position } = token;
-  const form = vocabulary.findFreeForm(family);
-  if (form === undefined) {
+  const forms = vocabulary.findFreeForms(family);
+  if (forms.length === 0) {
     return resolveUnknownFreeFamily(family, value, position, vocabulary);
   }
-  if (!isAccepted(value, form.accepts)) {
+  const form = forms.find((candidate) => isAccepted(value, candidate.accepts));
+  if (form === undefined) {
     return createDiagnostic({
       code: 'AW008',
       position,

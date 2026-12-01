@@ -12,6 +12,7 @@ import type {
   ClassFamily,
   ClassPattern,
   FreeFormDefinition,
+  FreeValueAcceptance,
   Rejection,
 } from './types.js';
 import { typographyFamily } from './typography.js';
@@ -26,19 +27,22 @@ export interface Vocabulary {
   readonly freeFamilies: readonly string[];
   findClass: (name: string) => ClassDefinition | undefined;
   /**
-   * The free form of a family; its `accepts` answers which families take a
-   * color or a number (R21).
+   * The free forms of a family, one per kind of value it takes (R21); empty
+   * when the family takes no `=`.
    */
-  findFreeForm: (family: string) => FreeFormDefinition | undefined;
+  findFreeForms: (family: string) => readonly FreeFormDefinition[];
   /** Whether `text` is a class name or the start of one, cut at a hyphen. */
   isFamily: (text: string) => boolean;
   rejectClass: (name: string, theme: DefaultTheme) => Rejection | undefined;
 }
 
-/** Joins the families into one registry; the names are unique (D18). */
+/**
+ * Joins the families into one registry. Throws when a class name repeats
+ * (D18) or when two forms of one family take the same kind of value.
+ */
 export function createVocabulary(families: readonly ClassFamily[]): Vocabulary {
   const classes = new Map<string, ClassDefinition>();
-  const freeForms = new Map<string, FreeFormDefinition>();
+  const freeForms = new Map<string, FreeFormDefinition[]>();
   const patterns: ClassPattern[] = [];
   const prefixes = new Set<string>();
   for (const family of families) {
@@ -47,10 +51,13 @@ export function createVocabulary(families: readonly ClassFamily[]): Vocabulary {
       prefixes.add(pattern.family);
     }
     for (const definition of family.classes) {
+      if (classes.has(definition.name)) {
+        throw new Error(`Class ${definition.name} is defined twice.`);
+      }
       classes.set(definition.name, definition);
       addPrefixes(prefixes, definition.name);
     }
-    for (const form of family.freeForms) freeForms.set(form.family, form);
+    for (const form of family.freeForms) addFreeForm(freeForms, form);
   }
   return {
     suggestionCandidates: (name) => [
@@ -59,7 +66,7 @@ export function createVocabulary(families: readonly ClassFamily[]): Vocabulary {
     ],
     freeFamilies: [...freeForms.keys()],
     findClass: (name) => classes.get(name) ?? findByPattern(patterns, name),
-    findFreeForm: (family) => freeForms.get(family),
+    findFreeForms: (family) => freeForms.get(family) ?? [],
     isFamily: (text) => prefixes.has(text),
     rejectClass: (name, theme) => {
       for (const family of families) {
@@ -69,6 +76,23 @@ export function createVocabulary(families: readonly ClassFamily[]): Vocabulary {
       return undefined;
     },
   };
+}
+
+function addFreeForm(
+  freeForms: Map<string, FreeFormDefinition[]>,
+  form: FreeFormDefinition,
+): void {
+  const forms = freeForms.get(form.family) ?? [];
+  if (forms.some((other) => sharesKind(other.accepts, form.accepts))) {
+    throw new Error(`Free form ${form.family}= is defined twice.`);
+  }
+  freeForms.set(form.family, [...forms, form]);
+}
+
+function sharesKind(a: FreeValueAcceptance, b: FreeValueAcceptance): boolean {
+  return (
+    (a.number && b.number) || (a.percent && b.percent) || (a.color && b.color)
+  );
 }
 
 function findByPattern(

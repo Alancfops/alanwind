@@ -4,6 +4,7 @@ import { parseLook } from '../src/parser/parse-look.js';
 import { resolveItems } from '../src/resolve/resolve-items.js';
 import { defaultTheme } from '../src/theme/default-theme.js';
 import { createVocabulary } from '../src/vocabulary/index.js';
+import type { FreeFormDefinition } from '../src/vocabulary/types.js';
 
 // Golden tests of the empty registry: no family has classes yet (task 021), so
 // every class-like token is unknown. Expected values come from
@@ -290,8 +291,8 @@ describe('a fake registry (createVocabulary)', () => {
   });
 
   it('answers which families take a free value and a color', () => {
-    expect(vocabulary.findFreeForm('pad')?.accepts.color).toBe(false);
-    expect(vocabulary.findFreeForm('weight')).toBeUndefined();
+    expect(vocabulary.findFreeForms('pad')[0]?.accepts.color).toBe(false);
+    expect(vocabulary.findFreeForms('weight')).toStrictEqual([]);
   });
 
   it('reports a bare variant name as AW005 with the hover(...) hint (R16)', () => {
@@ -320,5 +321,58 @@ describe('a fake registry (createVocabulary)', () => {
     );
     expect(classes).toStrictEqual([]);
     expect(diagnostics.map((d) => d.code)).toStrictEqual(['AW101', 'AW101']);
+  });
+
+  describe('registration conflicts', () => {
+    const noDeclarations = () => [];
+    const colorForm: FreeFormDefinition = {
+      family: 'border',
+      accepts: { number: false, percent: false, negative: false, color: true },
+      specificity: 1,
+      declare: noDeclarations,
+    };
+
+    it('throws when a class name repeats across families', () => {
+      expect(() =>
+        createVocabulary([
+          {
+            classes: [
+              { name: 'dup-1', specificity: 1, declare: noDeclarations },
+            ],
+            freeForms: [],
+          },
+          {
+            classes: [
+              { name: 'dup-1', specificity: 1, declare: noDeclarations },
+            ],
+            freeForms: [],
+          },
+        ]),
+      ).toThrow();
+    });
+
+    it('throws when a family has two free forms for color', () => {
+      expect(() =>
+        createVocabulary([
+          { classes: [], freeForms: [colorForm, { ...colorForm }] },
+        ]),
+      ).toThrow('border');
+    });
+
+    it('lets a number form and a color form share the border family', () => {
+      const numberForm: FreeFormDefinition = {
+        ...colorForm,
+        accepts: {
+          number: true,
+          percent: false,
+          negative: false,
+          color: false,
+        },
+      };
+      const shared = createVocabulary([
+        { classes: [], freeForms: [numberForm, colorForm] },
+      ]);
+      expect(shared.findFreeForms('border')).toHaveLength(2);
+    });
   });
 });
