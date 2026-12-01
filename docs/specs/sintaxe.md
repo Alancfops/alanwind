@@ -342,7 +342,8 @@ Fica de fora (outras specs):
   `font=mono`); família desconhecida gera `AW101` (`foo=abc`). `AW008` vale só
   para valor inválido em família que aceita `=` (`w=10rem`) (D197).
 - **R75.** Número logo depois do prefixo de cor, no lugar do papel (`bg-30`,
-  `text-0`, `border-50`), DEVE gerar `AW101`, não `AW102` (D198).
+  `text-0`), DEVE gerar `AW101`, não `AW102` (D198). `border-<n>` continua
+  sendo espessura (R62).
 
 ## 4. Gramática (EBNF)
 
