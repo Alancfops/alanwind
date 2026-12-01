@@ -295,7 +295,7 @@ que já chegam por 029).
 | 6 | 028 | Variantes; começa assim que 022, 023 e 025 terminarem. |
 | 7 | 033 ‖ 034 | Camadas; validação dos atalhos. |
 | 8 | 029 | Conflito. |
-| 9 | 031 ‖ 032 ‖ 035 | Alinhamento, elevação, expansão dos atalhos. |
+| 9 | 031 ‖ 032 ‖ 035 | Alinhamento, elevação, atalhos; integram nessa ordem. |
 | 10 | 030 ‖ 045 | Tipo do `look`; junção de `core` e emissor. |
 | 11 | 046 ‖ 050 | `configure`; herança de texto. |
 | 12 | 051 ‖ 052 ‖ 053 | Componentes. |
@@ -327,6 +327,15 @@ Nenhuma. As últimas viraram a D176 a D181.
 - **`emit/index.ts`**: 041, 042, 043 e 044 editam o mesmo arquivo; ao
   integrar uma depois da outra, a sessão principal resolve o conflito de
   merge.
+- **`resolve/resolve-look.ts`** (fluxo `look` → `ResolvedLook` da `021`,
+  com a montagem provisória `assembleLayers`): cada etapa nova se liga ali.
+  - 028 → 033 → 029 já são sequenciais pelo "Depende de"; a `028` também
+    mexe em `resolve-items.ts` (deixa de pular as variantes).
+  - 031, 032 e 035 rodam em paralelo (onda 9), mas as três editam
+    `resolve-look.ts` (a 035 também `resolve-items.ts`). Integram nesta
+    ordem: **031, 032, 035**. Antes do revisor de cada uma das de trás, a
+    sessão principal atualiza a branch com a `develop` e resolve o
+    conflito, como no `emit/index.ts`.
 - **Notação da `sintaxe.md`**: a seção 7 usa propriedades abstratas
   (`pad.left=16`, `role(primary)`). O QA traduz cada linha para a IR da
   `funcionamento-interno.md`, com os valores do `tema.md`.

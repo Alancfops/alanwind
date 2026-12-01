@@ -39,11 +39,18 @@ acima, borda fina, sombra discreta), respeitando o que o `look` já escreve.
     ou o de uma condição contida na da sombra; um `bg-*` em outra variante
     (`press(...)`) não conta.
   - Valores lidos da `014`.
+  - Ligação no fluxo: `elevation.ts` entra como uma etapa em
+    `resolve/resolve-look.ts`, no ponto que a spec pede (as camadas `light`
+    e `dark` seguem a ordem da `033`). Se a spec não deixar claro onde a
+    etapa entra, o implementador para e relata.
+  - A `031` e a `035` também mexem em `resolve-look.ts`; ver a ordem de
+    integração no `README.md`.
 - Não faz: tradução do `boxShadow` para RN (`043`).
 
 ## Arquivos permitidos
 - Implementador: `packages/core/src/vocabulary/shadow.ts`,
-  `packages/core/src/resolve/elevation.ts`.
+  `packages/core/src/resolve/elevation.ts`,
+  `packages/core/src/resolve/resolve-look.ts` (só a ligação da etapa).
 - QA: `packages/core/test/shadow-elevation.test.ts`.
 
 ## Critérios de aceite
