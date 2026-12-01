@@ -71,6 +71,9 @@ com aviso.
   cima e embaixo (D145): a segunda camada `[hover]` fica só com
   `paddingTop` e `paddingBottom`.
 - `hover(pad-x-2) hover(pad-x-4)` → a primeira camada some, `AW201[6,13)`.
+- Casos da `sintaxe.md` 5.3 tirados da 033 por serem conflito dentro da
+  mesma condição: `hover(pad-x-2) hover(pad-4)` (acima) e
+  `hover(pad-4) hover(pad-2)` com `AW201`, posições da spec.
 
 ## Observação
 - O documentador está levando a D145 para as specs (que voltam a "em
