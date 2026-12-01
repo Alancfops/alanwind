@@ -698,7 +698,7 @@ Pode esperar:
   validar o mobile no ShadowPlatinum, com achados anotados pelo
   `documentador` (D201, ajusta a D71).
 - 2026-12-01 (Claude Code): a mensagem do `AW301` mostra o ciclo inteiro
-  de atalhos (D202). `sintaxe.md` volta a "em revisão" (R77).
+  de atalhos (D202). O Alan reaprovou `sintaxe.md` (R77).
 
 ## 11. Vocabulário base (rascunho em construção)
 
