@@ -258,6 +258,7 @@ próprios diferenciais**.
 | D196 | **`AW103` na escala por nome só para nome no formato da escala.** Em `type-*`, só sufixo no formato `Nxl` fora da escala (`type-4xl`, `type-5xl`) gera `AW103`. Outro sufixo (`type-lgg`, `type-huge`) gera `AW101` com a sugestão da R51 (`type-lgg` → `type-lg`), e `type-` vazio gera `AW101`. Segue o espírito da D194. O Alan seguiu a recomendação da orquestração. |
 | D197 | **A família é conferida antes do valor no valor livre.** `=` em família que não aceita valor livre gera `AW009`, seja qual for o valor: `align=left`, `font=mono` e `weight=600` dizem que a classe não aceita `=` (o certo é `align-left`). Família desconhecida com `=` gera `AW101`, também com valor em texto (`foo=abc`). O `AW008` fica para valor inválido em família que aceita `=` (`w=10rem`). O Alan escolheu dizer que o `align` não aceita `=`, e seguiu a recomendação da orquestração no resto. Complementa a R21 e a D192. |
 | D198 | **Número logo depois do prefixo de cor é nome mal escrito.** `bg-30` e `text-0` (um número no lugar do papel) geram `AW101` (classe desconhecida), não `AW102` (papel inexistente): um número não é nome de papel. Segue o espírito da D194 e da D196. O Alan seguiu a recomendação da orquestração. |
+| D199 | **Qualquer resto que começa com dígito depois de `bg-` ou `text-` é nome mal escrito.** Amplia a D198: `bg-1.5`, `bg-030` e `text-2xl` também geram `AW101`, não `AW102`. Regra única: começou com número depois do prefixo de cor, é `AW101`. `border-<n>` continua sendo espessura (R62). O Alan seguiu a recomendação da orquestração. |
 
 ### 3.1 Alvo técnico de referência (Expo SDK 58)
 
@@ -676,6 +677,8 @@ Pode esperar:
 - 2026-12-01 (Claude Code): número logo depois do prefixo de cor (`bg-30`)
   gera `AW101` (D198). Tiradas as menções a nome provisório que ainda
   restavam (D68, ADR 0001): o nome alanwind é definitivo (D121).
+- 2026-12-01 (Claude Code): resto que começa com dígito depois de `bg-`
+  ou `text-` gera `AW101` (D199). O Alan reaprovou `sintaxe.md` (R75).
 
 ## 11. Vocabulário base (rascunho em construção)
 
