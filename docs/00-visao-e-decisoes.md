@@ -251,6 +251,10 @@ próprios diferenciais**.
 | D189 | **A 045 prova que toda chave do `StyleMap` é traduzida.** A tarefa de integração do emissor (045) ganha um critério de aceite com um teste que percorre todas as chaves do `StyleMap` da IR e confere que cada uma sai no estilo nativo, para nenhuma ser descartada em silêncio entre os emissores 041 a 043. O Alan seguiu a recomendação da orquestração. |
 | D190 | **A borda da elevação no escuro é o token `border-subtle`.** A borda fina que a `shadow-*` adiciona no escuro (D97, D132) não é uma cor solta `#34343A`: é o `border-subtle` do escuro (D95), que hoje tem o mesmo valor. O código da elevação lê a cor do token, e quem trocar o `border-subtle` no tema troca também a borda da elevação. O Alan confirmou que é o mesmo token. Detalha a D132. |
 | D191 | **A fase 1 segue numa branch de integração com uma PR só.** O restante da fase 1 (da tarefa 021 em diante) entra na branch `feature/fase-1`, criada a partir da `develop`. Cada tarefa continua na sua branch, com implementador, QA e revisor; aprovada, a sessão principal a junta na `feature/fase-1` (um commit por tarefa), roda os checks do CI localmente e faz push. Uma PR em rascunho `feature/fase-1` → `develop` fica aberta desde o início, para o CI do GitHub rodar a cada push; no fim da fase, o Alan faz o merge. O Alan pediu para não abrir várias PRs. Ajusta o passo 4 do fluxo de uma tarefa do `CLAUDE.md` e a D143 para a fase 1. |
+| D192 | **`AW009` sai sem sugestão na fase 1.** `=` em família que não aceita valor livre (`weight=600`) gera `AW009` só com código e posição; o registro do vocabulário não ganha gancho para cada família sugerir a classe certa (`weight-semibold`). Pode entrar depois. O Alan seguiu a recomendação da orquestração. Complementa a R21 e a R51 da `sintaxe.md`. |
+| D193 | **`AW103` em escala numérica sugere o valor mais próximo da escala.** Número inteiro fora da escala de 0 a 16 de `pad`, `margin`, `gap`, `w`, `h` e `size` gera `AW103` com sugestão da mesma classe no valor mais próximo da escala: `w-17` → `w-16`, `pad-17` → `pad-16`. Casos que a spec já fixa (`border-3` → `border=3`) não mudam. O Alan seguiu a recomendação da orquestração. Complementa a D127. |
+| D194 | **`AW103` só para número bem escrito.** O `AW103` vale para um inteiro sem zero à esquerda fora da escala (`w-17`). Sufixo mal escrito, como `w-017` ou `w-1.5`, não é valor da escala: gera `AW101` (classe desconhecida). O Alan seguiu a recomendação da orquestração. |
+| D195 | **A PR única da fase 1 entra com merge commit.** A PR `feature/fase-1` → `develop` (D191) não é espremida num commit só (squash): entra com merge commit, para a `develop` guardar um commit por tarefa e dar para achar ou desfazer uma tarefa. Exceção à regra de squash do `CLAUDE.md` só para essa PR. O Alan seguiu a recomendação da orquestração. |
 
 ### 3.1 Alvo técnico de referência (Expo SDK 58)
 
@@ -660,6 +664,8 @@ Pode esperar:
   `emissor-native.md` (D184, D187) e, depois da D190, `tema.md`.
 - 2026-12-01 (Claude Code): o resto da fase 1 vai numa branch de
   integração, `feature/fase-1`, com uma PR só (D191).
+- 2026-12-01 (Claude Code): `AW009` sem sugestão (D192), sugestão e alcance
+  do `AW103` (D193, D194) e merge commit na PR da fase 1 (D195).
 
 ## 11. Vocabulário base (rascunho em construção)
 
