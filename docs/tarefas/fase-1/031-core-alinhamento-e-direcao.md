@@ -32,13 +32,20 @@ que os emissores só recebam propriedades flex comuns.
     mesmo eixo, conflito normal pela `029`: vale a última escrita, com
     `AW201` (R46, R59, D138, D140).
   - A IR não guarda a intenção de alinhar (R22).
+  - Ligação no fluxo: `alignment.ts` entra como uma etapa em
+    `resolve/resolve-look.ts`, no ponto que a spec pede (o conflito de
+    `between` é o da `029`). Se a spec não deixar claro onde a etapa entra,
+    o implementador para e relata.
+  - A `032` e a `035` também mexem em `resolve-look.ts`; ver a ordem de
+    integração no `README.md`.
 - Não faz: `center`, `between` sozinho, `wrap`, `fill`, `row`, `col` (já
   produzidos pela `022`); tradução para RN (`041`).
 
 ## Arquivos permitidos
 - Implementador: `packages/core/src/resolve/alignment.ts`,
   `packages/core/src/vocabulary/layout.ts` (só para ligar as classes à
-  tradução).
+  tradução), `packages/core/src/resolve/resolve-look.ts` (só a ligação da
+  etapa).
 - QA: `packages/core/test/alignment.test.ts`.
 
 ## Critérios de aceite

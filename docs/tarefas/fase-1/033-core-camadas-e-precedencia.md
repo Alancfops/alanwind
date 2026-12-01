@@ -24,11 +24,15 @@ dê o vencedor certo.
     mesmo contra outro tipo de átomo; 3) no mais, a ordem de escrita.
   - O mesmo para as camadas de `props` (R28): `medium(lines-2) lines-4` dá
     duas camadas.
+  - Ligação no fluxo: em `resolve/resolve-look.ts`, a montagem provisória
+    (`assembleLayers`, da `021`/`028`) dá lugar a `layers.ts`; o que sobrar
+    dela sem uso é apagado (skill `codigo-limpo`, seção 4).
 - Não faz: conflito dentro da mesma condição (`029`); avaliar a condição
   (`044`); alinhamento com direção (`031`).
 
 ## Arquivos permitidos
-- Implementador: `packages/core/src/resolve/layers.ts`.
+- Implementador: `packages/core/src/resolve/layers.ts`,
+  `packages/core/src/resolve/resolve-look.ts` (só a ligação acima).
 - QA: `packages/core/test/layers.test.ts`.
 
 ## Critérios de aceite

@@ -18,6 +18,13 @@ os erros de dentro do atalho apontem para o nome dele.
 ## Escopo
 - Faz:
   - A resolução da `021` passa a receber os atalhos válidos junto do tema.
+    O ponto de entrada é `resolveLook(look, theme)`, em
+    `resolve/resolve-look.ts`: ele ganha os atalhos e faz a expansão antes
+    de `resolveItems` (`resolve/resolve-items.ts`, só se a posição e o
+    `origin` dos diagnósticos precisarem passar por lá). A lógica da
+    expansão mora em `shortcuts/`.
+  - A `031` e a `032` também mexem em `resolve-look.ts`; ver a ordem de
+    integração no `README.md`.
   - Expansão no lugar, inclusive dentro de variante (`hover(btn)`) e de
     atalho dentro de atalho (R43, R44, R6).
   - Conflito entre as classes expandidas e as vizinhas como se tivessem sido
@@ -32,7 +39,8 @@ os erros de dentro do atalho apontem para o nome dele.
 
 ## Arquivos permitidos
 - Implementador: `packages/core/src/shortcuts/**`,
-  `packages/core/src/resolve/**` (só a entrada dos atalhos),
+  `packages/core/src/resolve/resolve-look.ts` e
+  `packages/core/src/resolve/resolve-items.ts` (só a entrada dos atalhos),
   `packages/core/src/index.ts`.
 - QA: `packages/core/test/shortcuts-expansion.test.ts`.
 

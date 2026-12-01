@@ -36,12 +36,20 @@ redundâncias simplificadas e as impossíveis descartadas.
   - `AW004` para nome desconhecido, com mensagem própria para `compact` e
     `motion-safe` (R9, R10, D61, D78), e sugestão (R51). A variante inteira é
     descartada (R50).
+  - Ligação no fluxo da `021`: `resolve/resolve-items.ts` deixa de pular as
+    variantes e resolve os itens de dentro de cada uma com a condição de
+    `conditions.ts`; `resolve/resolve-look.ts` leva essa condição até a
+    montagem das camadas (`assembleLayers`, provisória), para que cada
+    declaração saia sob a sua condição. Formar e ordenar as camadas de vez
+    fica com a `033`.
 - Não faz: formar e ordenar as camadas (`033`); avaliar a condição (emissor,
   `044`).
 
 ## Arquivos permitidos
 - Implementador: `packages/core/src/vocabulary/variants.ts`,
-  `packages/core/src/resolve/conditions.ts`.
+  `packages/core/src/resolve/conditions.ts`,
+  `packages/core/src/resolve/resolve-items.ts`,
+  `packages/core/src/resolve/resolve-look.ts` (só a ligação acima).
 - QA: `packages/core/test/variants.test.ts`.
 
 ## Critérios de aceite

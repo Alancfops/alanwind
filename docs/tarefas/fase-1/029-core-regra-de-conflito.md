@@ -31,11 +31,18 @@ com aviso.
     sem declaração some (R15).
   - Resultado: em cada camada, cada propriedade aparece no máximo uma vez
     (R7); a IR não carrega especificidade nem ordem (R11).
+  - Ligação no fluxo: em `resolve/resolve-look.ts`, `conflict.ts` substitui
+    a regra provisória que veio da `021` (a última declaração vale, sem
+    aviso) e junta os seus `AW201` aos diagnósticos. Se a regra provisória
+    tiver ido para `layers.ts` na `033`, ela sai de lá também. Vem depois da
+    `033`, que já mexeu nesses arquivos (ver "Depende de").
 - Não faz: precedência entre condições diferentes (é a ordem das camadas,
   `033`); `between` com alinhamento (`031`); atalhos (`035`).
 
 ## Arquivos permitidos
-- Implementador: `packages/core/src/resolve/conflict.ts`.
+- Implementador: `packages/core/src/resolve/conflict.ts`,
+  `packages/core/src/resolve/resolve-look.ts` e
+  `packages/core/src/resolve/layers.ts` (só a ligação acima).
 - QA: `packages/core/test/conflict.test.ts`.
 
 ## Critérios de aceite
