@@ -31,7 +31,7 @@ só em ESM (D175, `002`), com o aviso do Jest no README do pacote (D178,
 | Spec | Status | Tarefas |
 |---|---|---|
 | `funcionamento-interno.md` | aprovado | 010 a 035, 041 a 045 |
-| `sintaxe.md` | aprovado | 011, 020 a 036 |
+| `sintaxe.md` | aprovado (de novo após a D202) | 011, 020 a 037 |
 | `tema.md` | aprovado | 012 a 014, 025, 032, 040, 046 |
 | `emissor-native.md` | aprovado | 040 a 046 |
 | `componentes.md` | aprovado para a fase 1 (D163 a D172; D177 a D179 em propagação) | 050 a 056, 060 |
@@ -73,6 +73,7 @@ specs em paralelo.
 | 034 | [Atalhos: validação](034-core-atalhos-validacao.md) | core | 028, 022, 023 | pronta |
 | 035 | [Atalhos: expansão](035-core-atalhos-expansao.md) | core | 029, 034 | pronta |
 | 036 | [Valor livre: família antes do valor](036-core-valor-livre-familia-antes-do-valor.md) | core | 025, 028 | pronta |
+| 037 | [`AW301` com o ciclo inteiro](037-core-atalhos-ciclo-na-mensagem.md) | core | 034 | pronta |
 | 040 | [Contexto: esquema, faixa, plataforma, janela](040-native-contexto-de-resolucao.md) | native | 002, 012 | pronta |
 | 041 | [Emissor: layout, espaço, borda, raio](041-native-emissor-layout-espaco-borda.md) | native | 010, 040 | pronta |
 | 042 | [Emissor: cor e tipografia](042-native-emissor-cor-e-texto.md) | native | 010, 040 | pronta |
@@ -101,6 +102,14 @@ estiverem na `develop`.
   valor (sai a lista `NUMERIC_FAMILIES`) e o registro do vocabulário decide.
   Depende da 025 (`findFreeForms`) e da 028 (o `AW008` dentro de variante
   passa a sair pelo resolvedor). Fora do caminho crítico.
+
+## Acréscimo de 2026-12-01 (D202)
+
+- **037** a mensagem do `AW301` mostra o ciclo inteiro (R77 da
+  `sintaxe.md`): `a -> b -> c -> a`, cada atalho na sua rotação, e
+  `a -> a` na auto-referência. Mexe só em `shortcuts/validate-shortcuts.ts`
+  e na entrada `AW301` do catálogo. Depende da 034; roda em paralelo com a
+  029, 031, 032 e 035. Fora do caminho crítico.
 
 ## O que mudou nesta revisão
 
@@ -234,6 +243,7 @@ graph TD
   023 --> 034
   029 --> 035
   034 --> 035
+  034 --> 037
 
   022 --> 030
   023 --> 030
@@ -307,7 +317,7 @@ que já chegam por 029).
 | 5 | 022 ‖ 023 ‖ 024 ‖ 025 ‖ 026 ‖ 027 | Cada família num arquivo próprio em `vocabulary/`. |
 | 6 | 028 | Variantes; começa assim que 022, 023 e 025 terminarem. |
 | 7 | 033 ‖ 034 ‖ 036 | Camadas; validação dos atalhos; valor livre (D197). |
-| 8 | 029 | Conflito. |
+| 8 | 029 ‖ 037 | Conflito; ciclo inteiro no `AW301` (D202). |
 | 9 | 031 ‖ 032 ‖ 035 | Alinhamento, elevação, atalhos; integram nessa ordem. |
 | 10 | 030 ‖ 045 | Tipo do `look`; junção de `core` e emissor. |
 | 11 | 046 ‖ 050 | `configure`; herança de texto. |
@@ -316,12 +326,21 @@ que já chegam por 029).
 | 14 | 061 | Validação no ShadowPlatinum. |
 
 Caminho crítico: 001 → 002 → 010 → 011 → 020 → 021 → 022/023/025 → 028 →
-033 → 029 → 031/032 → 045 → 050 → 051/052/053 → 060 → 061. A 036 fica
-fora dele.
+033 → 029 → 031/032 → 045 → 050 → 051/052/053 → 060 → 061. A 036 e a
+037 ficam fora dele.
 
 ## Perguntas em aberto
 
-Nenhuma. A última virou a D200 (R76).
+Nenhuma bloqueia. As duas abaixo são da 037, que diz o que fazer até a
+resposta.
+
+1. **R40 e R77** (037): a R40 da `funcionamento-interno.md` diz que os
+   testes de ouro não comparam a `message`; a R77 obriga o ciclo dentro
+   dela. A 037 confere só o final `: {ciclo}.` da mensagem. Vale como
+   exceção à R40, ou a R40 deve ganhar uma ressalva?
+2. **Atalho em mais de um ciclo** (037): com `{ a: 'b c', b: 'a', c: 'a' }`,
+   qual ciclo o `AW301` de `a` mostra (`a -> b -> a` ou `a -> c -> a`)?
+   Até a resposta, o QA só confere que é um ciclo válido.
 
 ## Observações para a orquestração
 
