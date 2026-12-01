@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 import type { Diagnostic } from '../src';
 import { sortDiagnostics } from '../src/diagnostics/diagnostics';
 import { parseLook } from '../src/parser/parse-look';
-import type { FreeValue, SyntaxItem } from '../src/parser/syntax-tree';
+import type { SyntaxItem } from '../src/parser/syntax-tree';
 
 // Expected values are written by hand from docs/specs/sintaxe.md (sections
-// 3, 4.1, 6, 7, 7.6 and 8) and task 020. Message text is outside the contract
-// (R40): no test compares it.
+// 3, 4.1, 6, 7, 7.6 and 8), task 020 and task 036. Message text is outside the
+// contract (R40): no test compares it.
+// Task 036 (R74): the parser only checks the syntax of `family=value`
+// (AW007). The value reaches the resolver as the raw text after the `=`, and
+// AW008 (invalid value) is decided there, so it is tested in
+// free-value.test.ts through `resolveLook`.
 
 // ---------- helpers ----------
 
@@ -18,23 +22,13 @@ const cls = (name: string, start: number, end: number): SyntaxItem => ({
   position: pos(start, end),
 });
 
+// `value` is the raw text after the `=` (task 036).
 const free = (
   family: string,
-  value: FreeValue,
+  value: string,
   start: number,
   end: number,
 ): SyntaxItem => ({ kind: 'free', family, value, position: pos(start, end) });
-
-const num = (value: number, percent = false): FreeValue => ({
-  kind: 'number',
-  value,
-  percent,
-});
-
-const color = (hex: string, opacity?: number): FreeValue =>
-  opacity === undefined
-    ? { kind: 'color', hex }
-    : { kind: 'color', hex, opacity };
 
 const variant = (
   name: string,
@@ -60,7 +54,6 @@ const SYNTAX_CODES = new Set([
   'AW003',
   'AW006',
   'AW007',
-  'AW008',
   'AW010',
 ]);
 
@@ -179,55 +172,80 @@ describe('valid looks: tree and positions', () => {
   });
 });
 
-describe('valid free values (R17, R18, R22, R54, section 7.2)', () => {
+// Task 036: the parser hands over the raw text after the `=` and the position
+// of the whole item, with no diagnostic about the value.
+describe('free items carry the raw text (R74, task 036)', () => {
   it.each<[string, SyntaxItem[]]>([
-    ['w=137', [free('w', num(137), 0, 5)]],
-    ['w=50%', [free('w', num(50, true), 0, 5)]],
-    ['w=10.5', [free('w', num(10.5), 0, 6)]],
-    ['w=0.5', [free('w', num(0.5), 0, 5)]], // R54
-    ['leading=1.4', [free('leading', num(1.4), 0, 11)]],
-    ['pad=10', [free('pad', num(10), 0, 6)]],
-    ['pad-x=10', [free('pad-x', num(10), 0, 8)]],
-    ['gap-x=6', [free('gap-x', num(6), 0, 7)]],
-    ['border=3', [free('border', num(3), 0, 8)]],
-    ['margin-top=-8', [free('margin-top', num(-8), 0, 13)]],
-    ['w=-8.5%', [free('w', num(-8.5, true), 0, 7)]],
-    ['bg=#e11d48', [free('bg', color('#e11d48'), 0, 10)]],
-    ['bg=#e11d48/50', [free('bg', color('#e11d48', 50), 0, 13)]],
-    ['bg=#fff', [free('bg', color('#fff'), 0, 7)]],
-    ['bg=#e11d4880', [free('bg', color('#e11d4880'), 0, 12)]],
-    ['bg=#E11D48', [free('bg', color('#E11D48'), 0, 10)]], // D127: case-free
-    ['bg=#fff/0', [free('bg', color('#fff', 0), 0, 9)]],
-    ['bg=#fff/100', [free('bg', color('#fff', 100), 0, 11)]],
-    ['text=#abc/25', [free('text', color('#abc', 25), 0, 12)]],
-    ['border=#0f0', [free('border', color('#0f0'), 0, 11)]],
-    [
-      'w=137 h=50%',
-      [free('w', num(137), 0, 5), free('h', num(50, true), 6, 11)],
-    ],
+    ['w=137', [free('w', '137', 0, 5)]],
+    ['w=50%', [free('w', '50%', 0, 5)]],
+    ['w=10.5', [free('w', '10.5', 0, 6)]],
+    ['w=0.5', [free('w', '0.5', 0, 5)]], // R54
+    ['leading=1.4', [free('leading', '1.4', 0, 11)]],
+    ['pad=10', [free('pad', '10', 0, 6)]],
+    ['pad-x=10', [free('pad-x', '10', 0, 8)]],
+    ['gap-x=6', [free('gap-x', '6', 0, 7)]],
+    ['border=3', [free('border', '3', 0, 8)]],
+    ['margin-top=-8', [free('margin-top', '-8', 0, 13)]],
+    ['w=-8.5%', [free('w', '-8.5%', 0, 7)]],
+    ['bg=#e11d48', [free('bg', '#e11d48', 0, 10)]],
+    ['bg=#e11d48/50', [free('bg', '#e11d48/50', 0, 13)]],
+    ['bg=#fff', [free('bg', '#fff', 0, 7)]],
+    ['bg=#e11d4880', [free('bg', '#e11d4880', 0, 12)]],
+    ['bg=#E11D48', [free('bg', '#E11D48', 0, 10)]], // D127: case kept
+    ['bg=#fff/0', [free('bg', '#fff/0', 0, 9)]],
+    ['bg=#fff/100', [free('bg', '#fff/100', 0, 11)]],
+    ['text=#abc/25', [free('text', '#abc/25', 0, 12)]],
+    ['border=#0f0', [free('border', '#0f0', 0, 11)]],
+    ['w=137 h=50%', [free('w', '137', 0, 5), free('h', '50%', 6, 11)]],
     [
       'dark(bg=#e11d48)',
-      [variant('dark', [free('bg', color('#e11d48'), 5, 15)], 0, 16)],
+      [variant('dark', [free('bg', '#e11d48', 5, 15)], 0, 16)],
     ],
-    // lexically valid, decided later by the family (task 020, "Não faz")
-    ['weight=600', [free('weight', num(600), 0, 10)]], // AW009 is the vocabulary
-    ['w=-5', [free('w', num(-5), 0, 4)]], // AW008 negative: family decides
+    // task 036: the family and the value are decided by the resolver
+    ['align=left', [free('align', 'left', 0, 10)]],
+    ['foo=abc', [free('foo', 'abc', 0, 7)]],
+    ['w=10rem', [free('w', '10rem', 0, 7)]],
+    ['weight=600', [free('weight', '600', 0, 10)]],
+    ['w=-5', [free('w', '-5', 0, 4)]],
+    // the value is never judged, whatever it looks like
+    ['w=10,5', [free('w', '10,5', 0, 6)]],
+    ['w=.5', [free('w', '.5', 0, 4)]],
+    ['bg=red-40', [free('bg', 'red-40', 0, 9)]],
+    ['bg=#12', [free('bg', '#12', 0, 6)]],
+    ['bg=#e11d48/30', [free('bg', '#e11d48/30', 0, 13)]],
+    ['bg=#e11d4880/50', [free('bg', '#e11d4880/50', 0, 15)]],
+    ['w=5%%', [free('w', '5%%', 0, 5)]],
+    ['w=#ggg', [free('w', '#ggg', 0, 6)]],
+    ['bg=#FFF/050', [free('bg', '#FFF/050', 0, 11)]],
+    ['w=a:b', [free('w', 'a:b', 0, 5)]],
   ])('%s', (look, items) => {
     const result = parseLook(look);
     expect(plain(result.items)).toStrictEqual(items);
     expect(result.diagnostics).toStrictEqual([]);
   });
 
-  // The opacity scale and the 8-digit rule depend on the family (task 020).
-  it.each(['bg=#e11d48/30', 'bg=#e11d4880/50'])(
-    '%s is not a parser error',
-    (look) => {
-      const result = parseLook(look);
-      expect(result.diagnostics).toStrictEqual([]);
-      expect(result.items).toHaveLength(1);
-      expect(result.items[0]?.kind).toBe('free');
-    },
-  );
+  it('keeps a 1000-digit value whole, without a diagnostic', () => {
+    const digits = '9'.repeat(1000);
+    const result = parseLook(`w=${digits}`);
+    expect(plain(result.items)).toStrictEqual([free('w', digits, 0, 1002)]);
+    expect(result.diagnostics).toStrictEqual([]);
+  });
+
+  // task 036, acceptance: parseLook never emits AW008, AW009 or AW101
+  it.each([
+    'w=10rem',
+    'align=left',
+    'foo=abc',
+    'weight=600',
+    'hover(w=10rem)',
+    'bg=#12 w=10,5 w=.5',
+    'padd-4',
+  ])('%j has no AW008, AW009 or AW101 from the parser', (look) => {
+    const codes = parseLook(look).diagnostics.map((d) => d.code);
+    expect(codes).not.toContain('AW008');
+    expect(codes).not.toContain('AW009');
+    expect(codes).not.toContain('AW101');
+  });
 });
 
 describe('empty input (R4)', () => {
@@ -294,20 +312,6 @@ describe('syntax errors: code, position and surviving items', () => {
     ['w=', ['AW007[0,2)'], []],
     ['=50', ['AW007[0,3)'], []],
     ['w==5', ['AW007[0,4)'], []],
-    // AW008: lexical part of the free value (R18, R54, D118)
-    ['w=10rem', ['AW008[0,7)'], []],
-    ['w=10em', ['AW008[0,6)'], []],
-    ['w=10vw', ['AW008[0,6)'], []],
-    ['w=10vh', ['AW008[0,6)'], []],
-    ['w=abc', ['AW008[0,5)'], []],
-    ['bg=#12', ['AW008[0,6)'], []],
-    ['bg=#1234', ['AW008[0,8)'], []],
-    ['bg=#12345', ['AW008[0,9)'], []],
-    ['bg=#1234567', ['AW008[0,11)'], []],
-    ['bg=#123456789', ['AW008[0,13)'], []],
-    ['w=10,5', ['AW008[0,6)'], []],
-    ['w=.5', ['AW008[0,4)'], []],
-    ['bg=red-40', ['AW008[0,9)'], []],
     // AW010: glued item after `)`; both items stay (R65)
     [
       'hover(bg-raised)pad-4',
@@ -326,45 +330,30 @@ describe('syntax errors: code, position and surviving items', () => {
         cls('pad-4', 16, 21),
       ],
     ],
-    [
-      'dark(hover(a)b)',
-      ['AW010[13,14)'],
-      [
-        variant(
-          'dark',
-          [variant('hover', [cls('a', 11, 12)], 5, 13), cls('b', 13, 14)],
-          0,
-          15,
-        ),
-      ],
-    ],
+    // (`dark(hover(a)b)`: errors inside a variant are tested through
+    // resolveLook, in free-value.test.ts, R76)
     // several independent errors in one look: each one is reported
     ['hover()) hover(', ['AW003[0,7)', 'AW002[7,8)', 'AW001[9,15)'], []],
     ['w= =50', ['AW007[0,2)', 'AW007[3,6)'], []],
+    // task 036: the value is not the parser's concern (AW008 is the resolver)
     [
       'foo w=10rem bar',
-      ['AW008[4,11)'],
-      [cls('foo', 0, 3), cls('bar', 12, 15)],
-    ],
-    // R50: inside a variant only the bad token goes; the rest stays
-    [
-      'hover(w= pad-2)',
-      ['AW007[6,8)'],
-      [variant('hover', [cls('pad-2', 9, 14)], 0, 15)],
+      [],
+      [cls('foo', 0, 3), free('w', '10rem', 4, 11), cls('bar', 12, 15)],
     ],
     [
       'pad-4 hover(w=10rem pad-2) row',
-      ['AW008[12,19)'],
+      [],
       [
         cls('pad-4', 0, 5),
-        variant('hover', [cls('pad-2', 20, 25)], 6, 26),
+        variant(
+          'hover',
+          [free('w', '10rem', 12, 19), cls('pad-2', 20, 25)],
+          6,
+          26,
+        ),
         cls('row', 27, 30),
       ],
-    ],
-    [
-      'dark(hover:bg-raised pad-2)',
-      ['AW006[5,20)'],
-      [variant('dark', [cls('pad-2', 21, 26)], 0, 27)],
     ],
     // ---- D188 edge cases (sintaxe.md, "Regras dos diagnósticos") ----
     // (2) glued variant: AW010 covers the whole variant
@@ -379,14 +368,11 @@ describe('syntax errors: code, position and surviving items', () => {
     // (3) colon form with a free value; `:` inside a free value
     ['hover:w=5', ['AW006[0,9)'], []],
     ['hover:w=a:b', ['AW006[0,11)'], []], // D188: one single AW006
-    ['w=a:b', ['AW008[0,5)'], []],
     // (4) a variant without a name is a parser item (AW004 is task 028)
     ['(x)', [], [variant('', [cls('x', 1, 2)], 0, 3)]],
     ['hover:(x)', ['AW006[0,9)'], []],
     // (10) colon form glued to a variant: the whole span goes
     ['hover:dark(bg-x)', ['AW006[0,16)'], []],
-    // (5) emptied by an inner error: only the inner error
-    ['dark(hover())', ['AW003[5,12)'], []],
     // (6) unclosed variant: only AW001, the discarded span is not evaluated
     ['hover(w=10rem', ['AW001[0,13)'], []],
     // (11) no AW010 glued to a discarded variant
@@ -396,16 +382,6 @@ describe('syntax errors: code, position and surviving items', () => {
       ['AW001[8,14)'],
       [variant('hover', [cls('a', 6, 7)], 0, 8)],
     ],
-    // (8) malformed numbers, hex in a size family
-    ['w=10.', ['AW008[0,5)'], []],
-    ['w=1.2.3', ['AW008[0,7)'], []],
-    ['w=5%%', ['AW008[0,5)'], []],
-    ['w=#ggg', ['AW008[0,6)'], []],
-    ['w=#fff', ['AW008[0,6)'], []],
-    // (12) leading zero in the opacity
-    ['bg=#FFF/050', ['AW008[0,11)'], []],
-    // (13) not a finite number: `w=` followed by 1000 digits
-    [`w=${'9'.repeat(1000)}`, ['AW008[0,1002)'], []],
     // (8) lone `=`
     ['=', ['AW007[0,1)'], []],
   ])('%j', (look, diagnostics, items) => {
@@ -430,14 +406,6 @@ describe('syntax errors: code, position and surviving items', () => {
     [')', 'AW002', ''],
     ['hover(pad-2))', 'AW002', ''],
     ['hover()', 'AW003', undefined],
-    ['w=10,5', 'AW008', 'w=10.5'],
-    ['w=.5', 'AW008', 'w=0.5'],
-    ['w=10rem', 'AW008', undefined],
-    ['w=abc', 'AW008', undefined],
-    ['w=10.', 'AW008', undefined],
-    ['w=1.2.3', 'AW008', undefined],
-    ['w=#fff', 'AW008', undefined],
-    ['bg=red-40', 'AW008', undefined],
   ])('suggestion of %j (%s)', (look, code, suggestion) => {
     const found = parseLook(look).diagnostics.filter((x) => x.code === code);
     expect(found).toHaveLength(1);
@@ -460,13 +428,6 @@ describe('syntax errors: code, position and surviving items', () => {
     expect(d?.suggestion).toBe('hover(bg-raised)');
   });
 
-  it('AW006 inside a variant suggests the variant form', () => {
-    const d = parseLook('dark(hover:bg-raised pad-2)').diagnostics.find(
-      (x) => x.code === 'AW006',
-    );
-    expect(d?.suggestion).toBe('hover(bg-raised)');
-  });
-
   it('AW010 suggests inserting a space before the glued item (R65)', () => {
     const [d] = parseLook('hover(bg-raised)pad-4').diagnostics;
     expect(d?.code).toBe('AW010');
@@ -481,7 +442,7 @@ describe('syntax errors: code, position and surviving items', () => {
       'hover()',
       'hover:a',
       'w=',
-      'w=10rem',
+      '=50',
       'hover(a)b',
     ]) {
       const [d] = parseLook(look).diagnostics;
@@ -789,20 +750,17 @@ interface Generated {
   readonly item: SyntaxItem;
 }
 
-function genFreeValue(r: Random): { text: string; value: FreeValue } {
+// The raw text after the `=` is the value (task 036).
+function genFreeValue(r: Random): string {
   if (r() < 0.5) {
     const sign = r() < 0.3 ? '-' : '';
     const intPart = chars(r, '0123456789', 1, 3);
     const frac = r() < 0.4 ? `.${chars(r, '0123456789', 1, 2)}` : '';
     const percent = r() < 0.3;
-    return {
-      text: `${sign}${intPart}${frac}${percent ? '%' : ''}`,
-      value: num(Number(`${sign}${intPart}${frac}`), percent),
-    };
+    return `${sign}${intPart}${frac}${percent ? '%' : ''}`;
   }
   const digits = pick(r, [3, 6, 8]);
-  const hex = `#${chars(r, '0123456789abcdefABCDEF', digits, digits)}`;
-  return { text: hex, value: color(hex) };
+  return `#${chars(r, '0123456789abcdefABCDEF', digits, digits)}`;
 }
 
 function genItem(r: Random, start: number, depth: number): Generated {
@@ -814,18 +772,14 @@ function genItem(r: Random, start: number, depth: number): Generated {
   }
   if (kind === 'free') {
     const family = genWord(r);
-    const { text, value } = genFreeValue(r);
-    let finalText = text;
-    let finalValue = value;
-    if (value.kind === 'color' && r() < 0.5) {
-      const opacity = pick(r, [0, 25, 50, 75, 100]);
-      finalText = `${text}/${opacity}`;
-      finalValue = color(value.hex, opacity);
+    let value = genFreeValue(r);
+    if (value.startsWith('#') && r() < 0.5) {
+      value = `${value}/${pick(r, [0, 25, 50, 75, 100])}`;
     }
-    const full = `${family}=${finalText}`;
+    const full = `${family}=${value}`;
     return {
       text: full,
-      item: free(family, finalValue, start, start + full.length),
+      item: free(family, value, start, start + full.length),
     };
   }
   const name = genWord(r);

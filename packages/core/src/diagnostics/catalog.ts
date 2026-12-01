@@ -108,8 +108,8 @@ export const diagnosticCatalog = {
   },
   AW301: {
     severity: 'error',
-    message: ([first = '', second = '']) =>
-      `Shortcut cycle: ${first} -> ${second} -> ${first}.`,
+    // R77: the args are the names of the cycle, from the shortcut back to it.
+    message: (cycle) => `Shortcut cycle: ${cycle.join(' -> ')}.`,
   },
   AW302: {
     severity: 'error',

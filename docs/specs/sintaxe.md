@@ -1,11 +1,11 @@
 # Spec: sintaxe do look
 
-Status: **aprovado** (pelo Alan em 2026-12-01, de novo depois da D185 e da
-D188) · Decisões de origem: D7, D13,
+Status: **aprovado** (pelo Alan em 2026-12-01, de novo depois da D202) ·
+Decisões de origem: D7, D13,
 D15 a D20,
 D23, D26 a D31, D33 a D38, D41 a D45, D49, D58, D59, D61 a D63, D66, D77, D78,
 D82 a D89, D91 a D98, D100 a D106, D110, D117, D118, D122 a D127, D129, D131,
-D133 a D140, D144 a D146, D149, D185, D188
+D133 a D140, D144 a D146, D149, D185, D188, D192 a D194, D196 a D200, D202
 
 Gramática do `look`: tokens, variantes aninháveis, valor livre com `=`,
 opacidade, atalhos, vocabulário da fase 1, regra de conflito e diagnósticos.
@@ -326,6 +326,34 @@ Fica de fora (outras specs):
   segue a R38 (só no empate de especificidade) (D145).
 - **R69.** `shadow-*` dentro de variante vale na condição da variante; o efeito
   no escuro (elevação) está em `funcionamento-interno.md` (D146).
+- **R70.** `AW009` NÃO DEVE trazer sugestão na fase 1 (`weight=600` sai só
+  com código e posição) (D192).
+- **R71.** Inteiro fora da escala de 0 a 16 de `pad`, `margin`, `gap`, `w`,
+  `h` e `size` DEVE gerar `AW103` com sugestão da mesma classe no valor mais
+  próximo da escala: `w-17` → `w-16`, `pad-x-20` → `pad-x-16` (D193).
+- **R72.** `AW103` vale só para inteiro sem zero à esquerda. Sufixo mal escrito
+  (`w-017`, `w-1.5`) DEVE gerar `AW101` (D194).
+- **R73.** Em `type-*`, só sufixo no formato `Nxl` fora da escala
+  (`type-4xl`) DEVE gerar `AW103`. Outro sufixo (`type-lgg`, `type-huge`) e
+  `type-` vazio DEVEM gerar `AW101`, com a sugestão da R51 quando houver
+  (`type-lgg` → `type-lg`) (D196).
+- **R74.** No valor livre, a família DEVE ser conferida antes do valor: `=` em
+  família que não aceita gera `AW009` com qualquer valor (`align=left`,
+  `font=mono`); família desconhecida gera `AW101` (`foo=abc`). `AW008` vale só
+  para valor inválido em família que aceita `=` (`w=10rem`) (D197).
+- **R75.** Resto que começa com dígito logo depois de `bg-` ou `text-`, no
+  lugar do papel (`bg-30`, `text-0`, `bg-1.5`, `text-2xl`), DEVE gerar
+  `AW101`, não `AW102` (D198, D199). `border-<n>` continua sendo espessura
+  (R62).
+- **R76.** Variante descartada inteira, por nome desconhecido (`AW004`) ou
+  por condições impossíveis (`AW202`), DEVE gerar só o diagnóstico da
+  variante; os itens de dentro NÃO DEVEM gerar diagnóstico próprio:
+  `hoover(w=10rem)` dá só `AW004[0,15)`; `dark(light(w=10rem))` dá só
+  `AW202[5,19)` (D200).
+- **R77.** A mensagem do `AW301` DEVE mostrar o ciclo inteiro, começando e
+  terminando no atalho do diagnóstico: com `a: 'b'`, `b: 'c'`, `c: 'a'`, o
+  `AW301` de `a` diz `Ciclo entre atalhos: a -> b -> c -> a.`, o de `b`
+  diz `b -> c -> a -> b`; atalho que usa a si mesmo dá `a -> a` (D202).
 
 ## 4. Gramática (EBNF)
 
@@ -650,7 +678,7 @@ Severidade: **erro** = o trecho foi descartado; **aviso** = o trecho vale, mas
 | `AW107` | erro | Barra em classe com papel (`bg-primary/50`) | `Opacidade em papel usa sufixo, não "/".` | `bg-primary-50` | D31, D104 |
 | `AW201` | aviso | Classe descartada por empate de especificidade (R37) | `{descartada} é sobrescrita por {vencedora}.` | remover a descartada | D58 |
 | `AW202` | aviso | Condições impossíveis juntas (R15) | `As condições {a} e {b} nunca valem juntas.` | remover uma | D86 |
-| `AW301` | erro | Ciclo entre atalhos, ao carregar o tema | `Ciclo entre atalhos: {a} -> {b} -> {a}.` | — | D101 |
+| `AW301` | erro | Ciclo entre atalhos, ao carregar o tema | `Ciclo entre atalhos: {ciclo}.` (ciclo inteiro, R77) | — | D101, D202 |
 | `AW302` | erro | Nome de atalho igual a uma classe ou a uma variante, ao carregar o tema | `O atalho {nome} coincide com uma classe ou variante.` | outro nome | D101, D134 |
 | `AW304` | erro | Nome de atalho fora do formato (maiúscula, começa com dígito ou hífen), ao carregar o tema | `O nome do atalho {nome} é inválido.` | nome em minúsculas | D134, D138 |
 

@@ -123,6 +123,9 @@ respostas e decide o próximo passo.
 3. `revisor` dá o veredito. Se houver MUDANÇAS NECESSÁRIAS, volta para o
    `implementador` (ou para o `qa`, se o problema for nos testes).
 4. Aprovado → a sessão principal faz push e abre a PR (skill
-   `fluxo-de-branches`). O Alan revisa e faz o merge.
+   `fluxo-de-branches`). O Alan revisa e faz o merge. **Na fase 1 (D191):**
+   a sessão principal junta a tarefa aprovada na `feature/fase-1` (um commit
+   por tarefa), roda os checks e faz push; a PR única `feature/fase-1` →
+   `develop` fica em rascunho até o fim da fase.
 5. Decisões novas que surgirem no caminho → `registrar-decisao`, e o
    `documentador` propaga.

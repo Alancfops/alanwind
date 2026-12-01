@@ -1,11 +1,5 @@
 import { createDiagnostic } from '../diagnostics/diagnostics.js';
 import type { Diagnostic, Position } from '../ir/types.js';
-import {
-  classifyFreeValue,
-  describeInvalidValue,
-  isNumericFamily,
-  suggestFreeValue,
-} from './free-value.js';
 import type { ParseResult, SyntaxItem, VariantNode } from './syntax-tree.js';
 
 const WHITESPACE = new Set([' ', '\t', '\n', '\r']);
@@ -112,9 +106,17 @@ export function parseLook(look: string): ParseResult {
       );
       return undefined;
     }
-    // Emptied by errors inside: only those errors are reported (D188).
-    if (scope.items.length === 0) return undefined;
-    return { kind: 'variant', name, items: scope.items, position };
+    // What was found directly inside goes in the node: the resolver reports
+    // it only if the variant is kept (R76, D200). An emptied variant stays, so
+    // it can still be reported as unknown or impossible.
+    const inside = diagnostics.splice(diagnosticsBefore);
+    return {
+      kind: 'variant',
+      name,
+      items: scope.items,
+      ...(inside.length === 0 ? {} : { diagnostics: inside }),
+      position,
+    };
   }
 
   function parseList(): readonly SyntaxItem[] {
@@ -203,15 +205,7 @@ export function parseLook(look: string): ParseResult {
       diagnostics.push(createDiagnostic({ code: 'AW007', position }));
       return undefined;
     }
-    const value = classifyFreeValue(rawValue);
-    if (
-      value === undefined ||
-      (value.kind === 'color' && isNumericFamily(family))
-    ) {
-      diagnostics.push(invalidValueDiagnostic(position, family, rawValue));
-      return undefined;
-    }
-    return { kind: 'free', family, value, position };
+    return { kind: 'free', family, value: rawValue, position };
   }
 
   function glueDiagnostic(previous: Position, position: Position): Diagnostic {
@@ -261,21 +255,5 @@ function colonDiagnostic(
     code: 'AW006',
     position,
     ...(suggestion === undefined ? {} : { suggestion }),
-  });
-}
-
-function invalidValueDiagnostic(
-  position: Position,
-  family: string,
-  rawValue: string,
-): Diagnostic {
-  const problem = describeInvalidValue(rawValue);
-  const fixed = suggestFreeValue(rawValue);
-  return createDiagnostic({
-    code: 'AW008',
-    position,
-    args:
-      problem === undefined ? [rawValue, family] : [rawValue, family, problem],
-    ...(fixed === undefined ? {} : { suggestion: `${family}=${fixed}` }),
   });
 }

@@ -127,10 +127,10 @@ próprios diferenciais**.
 | D65 | **No HTML puro, o plugin de build reescreve o `look`** por uma classe gerada (ex.: `class="aw-x7f2"`) no HTML final, e o CSS usa essa classe. Funciona com qualquer variante agrupada (`hover(bg-raised shadow-md)`). No código-fonte continua existindo só o `look` (D42). O script da CDN (D55) faz o equivalente no navegador. |
 | D66 | **Tipagem estrita entra na fase 1**, junto com o núcleo da D60: autocomplete e erro de tipo para classes e tokens inválidos desde o início (D20). Aviso de contraste, utilitários de acessibilidade e tema customizável **não** foram marcados para a fase 1 e serão distribuídos na divisão em fases. |
 | D67 | **Monorepo com `packages/` e `apps/`.** Libs publicáveis ficam em `packages/` (`core`, `native`, `css`, `vite-plugin`, `cdn`, `cli`). O que roda e não é publicado fica em `apps/` (`playground-expo` para testar no RN, `site` para a documentação). Estrutura completa na seção 14. |
-| D68 | **Nomes no npm: `alanwind` + `@alanwind/*`.** O pacote `alanwind` é a porta de entrada (D56) e reexporta o principal; os pacotes internos são publicados com escopo (`@alanwind/core`, `@alanwind/native`, `@alanwind/vite-plugin`…). O nome continua provisório (D12), então a disponibilidade no npm precisa ser conferida antes de publicar. |
+| D68 | **Nomes no npm: `alanwind` + `@alanwind/*`.** O pacote `alanwind` é a porta de entrada (D56) e reexporta o principal; os pacotes internos são publicados com escopo (`@alanwind/core`, `@alanwind/native`, `@alanwind/vite-plugin`…). A disponibilidade no npm precisa ser conferida antes de publicar. *Ajuste (D121): o nome alanwind é definitivo, não mais provisório.* |
 | D69 | *Ajuste (D114): componentes RN são testados com Jest (`jest-expo`).* **Ferramentas de desenvolvimento**: pnpm workspaces, Turborepo (cache de build e testes), Vitest (testes), tsup (geração dos pacotes) e Biome (lint e formatação). São só ferramentas de desenvolvimento; a regra de zero dependências de runtime (D20) continua valendo para os pacotes publicados. |
 | D70 | **Organização de `docs/`**: este arquivo (`00-visao-e-decisoes.md`) vira o índice da visão; `01-referencias-e-ideias.md` guarda as referências; `02-fases.md` guarda a divisão em fases; ADRs numerados em `docs/adr/` (`0001-typescript-monorepo.md`…); specs em `docs/specs/` (`sintaxe.md`, `tema.md`, `componentes.md`…). |
-| D71 | **Time inicial de agentes, por função**: planejador (desde o início), implementador, QA, revisor e documentador. Sem divisão em "backend"/"frontend": o alanwind é uma biblioteca, e o agente de frontend só entra na fase 5 (site). Detalhes na seção 7. |
+| D71 | *Ajuste (D201): o agente de frontend entra depois da fase 1, para validar o mobile no ShadowPlatinum.* **Time inicial de agentes, por função**: planejador (desde o início), implementador, QA, revisor e documentador. Sem divisão em "backend"/"frontend": o alanwind é uma biblioteca, e o agente de frontend só entra na fase 5 (site). Detalhes na seção 7. |
 | D72 | **Skills**: as do projeto são montadas pelo Claude sob pedido do Alan, uma por vez, com explicação. Skills de código e de commit são do próprio Alan. Candidatas na seção 7. |
 | D73 | **Fluxo de git**: duas skills do Alan, `conventional-commits` e `fluxo-de-branches` (em `.claude/skills/`). Commits em Conventional Commits, com tipo e escopo em inglês e descrição em português. Branches `main` (releases com tag), `develop` (integração) e `feature/`, `fix/`, `docs/`, `hotfix/` etc. PR para a branch de origem, corpo em português, **squash merge** feito pelo Alan. **Sem nenhuma atribuição ao Claude** em commits e PRs. |
 | D74 | **Qualidade de código**: skill do Alan `codigo-limpo` (em `.claude/skills/`). Clean Code e Clean Architecture com pragmatismo: `core` é o domínio puro e sem API de plataforma; emissores são adaptadores; componentes, plugin, CDN e CLI são a borda; dependências apontam sempre para o `core`, e a IR é o contrato entre as camadas. Sem redundância (uma fonte da verdade, regra de três), sem código morto e sem arquivos mortos (Knip no CI). Identificadores e comentários do código em inglês; documentação em português. Confirma a proposta de regras de dependência da seção 14. |
@@ -160,7 +160,7 @@ próprios diferenciais**.
 | D98 | **Escalas restantes do tema padrão.** Tamanho (`w`, `h`, `size`): mesma escala do espaçamento, passos de 4, de 0 a 16 (`h-10` = 40), mais `w-full`/`h-full` (100%) e `w-screen`/`h-screen` (tela); fora da escala, valor livre (`w=137`, `w=50%`). Peso: `weight-regular` 400, `weight-medium` 500, `weight-bold` 700. Altura de linha (multiplica o `type-*`): `leading-tight` 1.25, `leading-normal` 1.5, `leading-loose` 1.75. Opacidade do elemento: `opacity-0`, `-25`, `-50`, `-75`, `-100`; a opacidade da cor (D31) usa os mesmos números. `round-full` = 9999. |
 | D99 | **Algoritmo da paleta só na fase de tema.** Na fase 1, o tema padrão guarda os valores prontos (D91, D95), inclusive os tons automáticos de `text-<papel>` (D92), já calculados. Paleta por tons, interpolação e recálculo de `-soft`/`-hover`/`on-` (D33, D35) entram junto com o tema customizável. |
 | D100 | **Formato dos atalhos**: objeto `define` dentro de `defineConfig` no `alanwind.config.ts`. Ex.: `export default defineConfig({ define: { btn: 'bg-primary text-on-primary pad-4 round-md' } })`. Substitui a forma de chamada `define('btn', ...)` usada como exemplo na D36. |
-| D101 | **Conteúdo dos atalhos**: podem ter variantes (`hover(...)`) e usar outros atalhos. Ciclo entre atalhos (`a` usa `b`, `b` usa `a`) é erro ao carregar o tema. O nome de um atalho não pode coincidir com uma classe existente. |
+| D101 | **Conteúdo dos atalhos**: podem ter variantes (`hover(...)`) e usar outros atalhos. Ciclo entre atalhos (`a` usa `b`, `b` usa `a`) é erro ao carregar o tema. O nome de um atalho não pode coincidir com uma classe existente. *Ajuste (D202): a mensagem do `AW301` mostra o ciclo inteiro.* |
 | D102 | **Formato W3C Design Tokens adiado.** O tema fica em TypeScript puro; importar e exportar no formato W3C pode vir com o theme builder do site. |
 | D103 | **Variantes `focus(...)`, `disabled(...)`, `light(...)` e `native(...)` confirmadas.** `focus` = elemento com foco (teclado ou leitor de tela); `disabled` = elemento desabilitado; `light` = exceção só no tema claro (par do `dark`); `native` = iOS e Android juntos (oposto de `web`). |
 | D104 | **Opacidade em cor livre com barra**: `bg=red-40/50`, `bg=#e11d48/50`. A barra só existe no valor livre; nos papéis continua o sufixo (`bg-primary-50`, D31). Resolve a ambiguidade entre tom e opacidade. |
@@ -250,6 +250,18 @@ próprios diferenciais**.
 | D188 | **Casos de borda do parser.** O Alan seguiu as recomendações da orquestração: (1) a sugestão do `AW010` é o item colado com um espaço na frente (`" pad-4"`), substituindo o trecho da posição; (2) com variante colada (`hover(a)hover(b)`), a posição do `AW010` é a variante inteira; (3) `hover:w=5` dá `AW006` com sugestão `hover(w=5)`, e `w=a:b` dá `AW008`; (4) `(x)` sem nome dá `AW004` com nome vazio, e `hover:(x)` dá `AW006` com sugestão `hover(x)`; (5) variante que fica vazia por erro interno (`dark(hover())`) só gera o erro interno, sem `AW003` extra; (6) dentro de variante não fechada, só o `AW001`: o trecho descartado não é avaliado; (7) sem limite de aninhamento (o parser não pode lançar exceção, R47); (8) `w=10.`, `w=1.2.3`, `w=5%%`, `w=#ggg` e hex em família de tamanho dão `AW008`; `=` sozinho e `w=` dão `AW007`; (9) sugestões: `AW001` é o trecho com `)` no fim, `AW002` é texto vazio (remover), `AW003` não tem sugestão, `AW008` só nos casos óbvios (`10,5` → `10.5`, `.5` → `0.5`); (10) `hover:dark(bg-x)` dá `AW006` no trecho inteiro, com sugestão `hover(dark(bg-x))`; (11) não há `AW010` colado a uma variante descartada (`hover()x`, `hover(a)dark(b`); (12) opacidade com zero à esquerda (`/050`) dá `AW008`; (13) valor livre que não é número finito (`w=` com mil dígitos) dá `AW008`. Complementa a D88, a D127 e a D138. |
 | D189 | **A 045 prova que toda chave do `StyleMap` é traduzida.** A tarefa de integração do emissor (045) ganha um critério de aceite com um teste que percorre todas as chaves do `StyleMap` da IR e confere que cada uma sai no estilo nativo, para nenhuma ser descartada em silêncio entre os emissores 041 a 043. O Alan seguiu a recomendação da orquestração. |
 | D190 | **A borda da elevação no escuro é o token `border-subtle`.** A borda fina que a `shadow-*` adiciona no escuro (D97, D132) não é uma cor solta `#34343A`: é o `border-subtle` do escuro (D95), que hoje tem o mesmo valor. O código da elevação lê a cor do token, e quem trocar o `border-subtle` no tema troca também a borda da elevação. O Alan confirmou que é o mesmo token. Detalha a D132. |
+| D191 | **A fase 1 segue numa branch de integração com uma PR só.** O restante da fase 1 (da tarefa 021 em diante) entra na branch `feature/fase-1`, criada a partir da `develop`. Cada tarefa continua na sua branch, com implementador, QA e revisor; aprovada, a sessão principal a junta na `feature/fase-1` (um commit por tarefa), roda os checks do CI localmente e faz push. Uma PR em rascunho `feature/fase-1` → `develop` fica aberta desde o início, para o CI do GitHub rodar a cada push; no fim da fase, o Alan faz o merge. O Alan pediu para não abrir várias PRs. Ajusta o passo 4 do fluxo de uma tarefa do `CLAUDE.md` e a D143 para a fase 1. |
+| D192 | **`AW009` sai sem sugestão na fase 1.** `=` em família que não aceita valor livre (`weight=600`) gera `AW009` só com código e posição; o registro do vocabulário não ganha gancho para cada família sugerir a classe certa (`weight-semibold`). Pode entrar depois. O Alan seguiu a recomendação da orquestração. Complementa a R21 e a R51 da `sintaxe.md`. |
+| D193 | **`AW103` em escala numérica sugere o valor mais próximo da escala.** Número inteiro fora da escala de 0 a 16 de `pad`, `margin`, `gap`, `w`, `h` e `size` gera `AW103` com sugestão da mesma classe no valor mais próximo da escala: `w-17` → `w-16`, `pad-17` → `pad-16`. Casos que a spec já fixa (`border-3` → `border=3`) não mudam. O Alan seguiu a recomendação da orquestração. Complementa a D127. |
+| D194 | **`AW103` só para número bem escrito.** O `AW103` vale para um inteiro sem zero à esquerda fora da escala (`w-17`). Sufixo mal escrito, como `w-017` ou `w-1.5`, não é valor da escala: gera `AW101` (classe desconhecida). O Alan seguiu a recomendação da orquestração. |
+| D195 | **A PR única da fase 1 entra com merge commit.** A PR `feature/fase-1` → `develop` (D191) não é espremida num commit só (squash): entra com merge commit, para a `develop` guardar um commit por tarefa e dar para achar ou desfazer uma tarefa. Exceção à regra de squash do `CLAUDE.md` só para essa PR. O Alan seguiu a recomendação da orquestração. |
+| D196 | **`AW103` na escala por nome só para nome no formato da escala.** Em `type-*`, só sufixo no formato `Nxl` fora da escala (`type-4xl`, `type-5xl`) gera `AW103`. Outro sufixo (`type-lgg`, `type-huge`) gera `AW101` com a sugestão da R51 (`type-lgg` → `type-lg`), e `type-` vazio gera `AW101`. Segue o espírito da D194. O Alan seguiu a recomendação da orquestração. |
+| D197 | **A família é conferida antes do valor no valor livre.** `=` em família que não aceita valor livre gera `AW009`, seja qual for o valor: `align=left`, `font=mono` e `weight=600` dizem que a classe não aceita `=` (o certo é `align-left`). Família desconhecida com `=` gera `AW101`, também com valor em texto (`foo=abc`). O `AW008` fica para valor inválido em família que aceita `=` (`w=10rem`). O Alan escolheu dizer que o `align` não aceita `=`, e seguiu a recomendação da orquestração no resto. Complementa a R21 e a D192. |
+| D198 | **Número logo depois do prefixo de cor é nome mal escrito.** `bg-30` e `text-0` (um número no lugar do papel) geram `AW101` (classe desconhecida), não `AW102` (papel inexistente): um número não é nome de papel. Segue o espírito da D194 e da D196. O Alan seguiu a recomendação da orquestração. |
+| D199 | **Qualquer resto que começa com dígito depois de `bg-` ou `text-` é nome mal escrito.** Amplia a D198: `bg-1.5`, `bg-030` e `text-2xl` também geram `AW101`, não `AW102`. Regra única: começou com número depois do prefixo de cor, é `AW101`. `border-<n>` continua sendo espessura (R62). O Alan seguiu a recomendação da orquestração. |
+| D200 | **Variante descartada inteira só mostra o erro da variante.** Quando a variante inteira é descartada, por nome desconhecido (`hoover(w=10rem)` dá só `AW004`) ou por condições impossíveis (`dark(light(w=10rem))` dá só `AW202`), os itens de dentro não geram diagnóstico próprio (nem `AW008`, nem `AW101`). Segue a regra da variante não fechada, em que só sai o `AW001` (D188). O Alan seguiu a recomendação da orquestração. |
+| D201 | **Skill e agente `frontend` depois da fase 1.** Quando a fase 1 for concluída, criar a skill e o subagente `frontend`, baseados no alanwind, para ir validando a versão mobile no projeto do Alan (a cópia do ShadowPlatinum, D80). As falhas e as possíveis melhorias que ele encontrar viram registro: ele devolve um relatório à sessão principal (subagentes não falam entre si); a sessão principal manda o `documentador` anotar os achados em `docs/` e transforma falha confirmada em tarefa (planejador) ou pergunta ao Alan. O Alan deixou a escolha de quem anota com a orquestração. Ajusta a D71, que deixava o frontend só para a fase 5. |
+| D202 | **`AW301` mostra o ciclo inteiro.** A mensagem do erro de ciclo entre atalhos lista todos os atalhos do ciclo, começando e terminando no atalho do diagnóstico (`Ciclo entre atalhos: a -> b -> c -> a.`), em vez de só dois nomes. Atalho que usa a si mesmo dá `a -> a`. O Alan seguiu a recomendação da orquestração. Ajusta o modelo de mensagem da D101. |
 
 ### 3.1 Alvo técnico de referência (Expo SDK 58)
 
@@ -379,6 +391,14 @@ Direções sugeridas na conversa, sem decisão do Alan:
   `alanwind.config`.
 - **Doc gerada a partir do código** (tokens e utilitários numa única fonte) e
   **exemplos da doc rodando como testes no CI**.
+- **Referências visuais enviadas pelo Alan (2026-12-01)**, para tirar ideias
+  na hora de fazer a parte web e o site. O Alan quer o visual **bem bonito,
+  diferente e com identidade própria**; as referências são inspiração, não
+  modelo a copiar:
+  - Bulma: <https://bulma.io/>
+  - StyleX: <https://stylexjs.com/>
+  - Tailwind CSS: <https://tailwindcss.com/>
+  - Bootstrap: <https://getbootstrap.com/>
 - Ferramenta sugerida: Astro Starlight ou Docusaurus no começo, migrando o
   visual para o próprio alanwind aos poucos (dogfooding). Hospedagem gratuita é
   possível (GitHub Pages, Vercel, Netlify), a escolher depois.
@@ -397,7 +417,8 @@ e "frontend", porque o alanwind é uma biblioteca.
 | **Revisor** | Confere o diff contra spec, ADRs, convenções e zero dependências. Devolve aprovado ou lista de problemas. | Nada |
 | **Documentador** | Mantém specs e doc de uso em sincronia com o código; aponta decisões que não chegaram na spec. | Só `docs/` |
 
-Ficam para depois: agente de frontend (só na fase 5, site), infra/CI e segurança
+Ficam para depois: agente de frontend (depois da fase 1, para validar o
+mobile no ShadowPlatinum, D201; o site continua na fase 5), infra/CI e segurança
 (começam como skills, se precisar).
 
 **Skills (D72)**: as skills do projeto são montadas pelo Claude **quando o Alan
@@ -657,6 +678,27 @@ Pode esperar:
 - 2026-12-01 (Claude Code): a borda da elevação no escuro é o token
   `border-subtle` (D190). O Alan reaprovou `sintaxe.md` (D185, D188) e
   `emissor-native.md` (D184, D187) e, depois da D190, `tema.md`.
+- 2026-12-01 (Claude Code): o resto da fase 1 vai numa branch de
+  integração, `feature/fase-1`, com uma PR só (D191).
+- 2026-12-01 (Claude Code): `AW009` sem sugestão (D192), sugestão e alcance
+  do `AW103` (D193, D194) e merge commit na PR da fase 1 (D195).
+- 2026-12-01 (Claude Code): `AW103` na escala por nome do `type` só para o
+  formato `Nxl` (D196).
+- 2026-12-01 (Claude Code): a família é conferida antes do valor no valor
+  livre (D197). O Alan reaprovou `sintaxe.md` (R70 a R74).
+- 2026-12-01 (Claude Code): número logo depois do prefixo de cor (`bg-30`)
+  gera `AW101` (D198). Tiradas as menções a nome provisório que ainda
+  restavam (D68, ADR 0001): o nome alanwind é definitivo (D121).
+- 2026-12-01 (Claude Code): resto que começa com dígito depois de `bg-`
+  ou `text-` gera `AW101` (D199). O Alan reaprovou `sintaxe.md` (R75).
+- 2026-12-01 (Claude Code): variante descartada inteira só mostra o erro da
+  variante, sem diagnóstico dos itens de dentro (D200). O Alan reaprovou
+  `sintaxe.md` (R76) e mandou referências visuais para a web (seção 6).
+- 2026-12-01 (Claude Code): skill e agente `frontend` depois da fase 1, para
+  validar o mobile no ShadowPlatinum, com achados anotados pelo
+  `documentador` (D201, ajusta a D71).
+- 2026-12-01 (Claude Code): a mensagem do `AW301` mostra o ciclo inteiro
+  de atalhos (D202). O Alan reaprovou `sintaxe.md` (R77).
 
 ## 11. Vocabulário base (rascunho em construção)
 

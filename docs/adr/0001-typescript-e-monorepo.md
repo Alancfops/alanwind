@@ -10,7 +10,7 @@ O alanwind é uma biblioteca de estilo para web e mobile, com vários pacotes
 publicáveis (núcleo, emissores, plugin de build, CDN, CLI) e apps que só rodam
 (playground e site de documentação). Era preciso fixar a linguagem, a
 organização do repositório, os nomes publicados e as ferramentas de
-desenvolvimento. O nome "alanwind" continua provisório (D12), então a
+desenvolvimento. O nome "alanwind" é definitivo (D121, ajusta a D12), e a
 disponibilidade no npm ainda precisa ser conferida antes de publicar (D68).
 
 **TypeScript** foi escolhido pela tipagem estrita e pelo autocomplete: é isso
@@ -50,8 +50,7 @@ a opção escolhida.
 - **Nomes no npm (D68)**
   - *Só `@alanwind/*`*, sem pacote `alanwind` solto: descartado porque a D56
     prevê `npm install alanwind` como porta de entrada.
-  - *Decidir depois*: descartado; o nome provisório (D12) já fica registrado
-    como risco.
+  - *Decidir depois*: descartado; o nome alanwind é definitivo (D121).
 - **Ferramentas (D69)**
   - *pnpm puro + Vitest + tsc*, sem Turborepo: menos peças, mas builds e testes
     mais lentos quando o monorepo crescer (sem cache).
@@ -69,7 +68,6 @@ a opção escolhida.
 - Negativas / custos:
   - Zero dependências de runtime obriga a implementar internamente o que seria
     delegado a bibliotecas (D20).
-  - O nome é provisório (D12): se mudar, os nomes dos pacotes mudam junto.
   - Disponibilidade dos nomes no npm ainda não conferida (D68).
 - O que isso obriga a fazer depois:
   - Conferir os nomes no npm antes de publicar (D68).

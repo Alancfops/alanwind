@@ -75,3 +75,14 @@ Com atalho descartado pela `034` (D144):
 - Erro dentro de um atalho usado por outro atalho (`b` usa `a`, erro em `a`):
   a spec não tem exemplo de qual atalho vai no `origin`. Se a implementação
   precisar escolher, o implementador para e relata.
+- **Id de ocorrência das camadas** (revisores da 028 e da 033): hoje cada
+  variante é identificada pela posição de início (`occurrence` em
+  `ResolvedClass`, atribuído em `resolve/resolve-items.ts`), e
+  `assembleLayers` agrupa por ele. Com atalhos, variantes expandidas podem
+  repetir posição e se fundiriam numa camada só, contra a R15. Trocar por um
+  contador de ocorrência gerado ao resolver cada variante, com teste de dois
+  atalhos com variante usados no mesmo `look`.
+- **Menores pendentes da 028**, se `resolve-items.ts` e `conditions.ts`
+  estiverem no caminho: `dimensionOf` repete a ligação variante → tipo de
+  átomo (usar `atom.kind`); `resolveItems` exportada tem um 4º parâmetro
+  interno `scope` (mover a recursão para função interna).

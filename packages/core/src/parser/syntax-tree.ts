@@ -1,21 +1,5 @@
 import type { Diagnostic, Position } from '../ir/types.js';
 
-/** Free value already classified by its lexical shape (sintaxe.md, 4.1). */
-export type FreeValue =
-  | {
-      readonly kind: 'number';
-      readonly value: number;
-      /** `true` when written with `%`. */
-      readonly percent: boolean;
-    }
-  | {
-      readonly kind: 'color';
-      /** Hex as written, with `#` and 3, 6 or 8 digits. */
-      readonly hex: string;
-      /** Number after `/`; whether it is in the scale is up to the family. */
-      readonly opacity?: number;
-    };
-
 /** `word`: the vocabulary decides whether the class exists. */
 interface ClassNode {
   readonly kind: 'class';
@@ -23,11 +7,12 @@ interface ClassNode {
   readonly position: Position;
 }
 
-/** `family=value`. */
+/** `family=value`; the family and the value are judged by the vocabulary. */
 interface FreeTokenNode {
   readonly kind: 'free';
   readonly family: string;
-  readonly value: FreeValue;
+  /** The text after the `=`, as written. */
+  readonly value: string;
   readonly position: Position;
 }
 
@@ -36,6 +21,11 @@ export interface VariantNode {
   readonly kind: 'variant';
   readonly name: string;
   readonly items: readonly SyntaxItem[];
+  /**
+   * Syntax errors found directly inside; the resolver reports them only if the
+   * variant is kept, because a discarded variant reports just itself (R76).
+   */
+  readonly diagnostics?: readonly Diagnostic[];
   readonly position: Position;
 }
 
@@ -44,6 +34,9 @@ export type SyntaxItem = ClassNode | FreeTokenNode | VariantNode;
 export interface ParseResult {
   /** Items that survived the syntax errors, in source order. */
   readonly items: readonly SyntaxItem[];
-  /** Syntax diagnostics (AW001 to AW003, AW006 to AW008, AW010), unsorted. */
+  /**
+   * Syntax diagnostics outside any variant (AW001 to AW003, AW006, AW007,
+   * AW010), unsorted; the ones inside a variant are in its node.
+   */
   readonly diagnostics: readonly Diagnostic[];
 }

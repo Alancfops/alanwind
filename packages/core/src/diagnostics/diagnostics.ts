@@ -52,6 +52,10 @@ export function suggestClosest(
 ): string | undefined {
   let best: { readonly name: string; readonly distance: number } | undefined;
   for (const name of candidates) {
+    // The distance is never below the difference in length, so far-off
+    // lengths are skipped without the matrix (same result, much cheaper).
+    if (Math.abs(name.length - input.length) > MAX_SUGGESTION_DISTANCE)
+      continue;
     const distance = editDistance(input, name);
     if (distance === 0 || distance > MAX_SUGGESTION_DISTANCE) continue;
     if (
