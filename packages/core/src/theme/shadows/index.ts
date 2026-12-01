@@ -1,4 +1,5 @@
 import type { Color, ShadowLayer } from '../../ir/types.js';
+import { borders } from '../colors/neutrals.js';
 
 // docs/specs/tema.md 5.7: fixed values in the IR's neutral shapes (R17, R18).
 
@@ -29,8 +30,9 @@ const dark = {
 
 // D97, D132: in dark, a shadow lifts the background one level and adds a
 // thin border; `raised` is the top level and stays where it is.
+// D190: the border is the dark `border-subtle` token (D95), not its own hex.
 const elevation = {
-  border: { width: 1, color: { rgb: '#34343A', alpha: 1 } as Color },
+  border: { width: 1, color: { rgb: borders.subtle.dark, alpha: 1 } },
   nextBackground: {
     page: 'surface',
     surface: 'raised',
