@@ -671,7 +671,7 @@ Pode esperar:
 - 2026-12-01 (Claude Code): `AW103` na escala por nome do `type` só para o
   formato `Nxl` (D196).
 - 2026-12-01 (Claude Code): a família é conferida antes do valor no valor
-  livre (D197).
+  livre (D197). O Alan reaprovou `sintaxe.md` (R70 a R74).
 
 ## 11. Vocabulário base (rascunho em construção)
 
