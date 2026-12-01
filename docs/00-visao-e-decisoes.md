@@ -130,7 +130,7 @@ próprios diferenciais**.
 | D68 | **Nomes no npm: `alanwind` + `@alanwind/*`.** O pacote `alanwind` é a porta de entrada (D56) e reexporta o principal; os pacotes internos são publicados com escopo (`@alanwind/core`, `@alanwind/native`, `@alanwind/vite-plugin`…). A disponibilidade no npm precisa ser conferida antes de publicar. *Ajuste (D121): o nome alanwind é definitivo, não mais provisório.* |
 | D69 | *Ajuste (D114): componentes RN são testados com Jest (`jest-expo`).* **Ferramentas de desenvolvimento**: pnpm workspaces, Turborepo (cache de build e testes), Vitest (testes), tsup (geração dos pacotes) e Biome (lint e formatação). São só ferramentas de desenvolvimento; a regra de zero dependências de runtime (D20) continua valendo para os pacotes publicados. |
 | D70 | **Organização de `docs/`**: este arquivo (`00-visao-e-decisoes.md`) vira o índice da visão; `01-referencias-e-ideias.md` guarda as referências; `02-fases.md` guarda a divisão em fases; ADRs numerados em `docs/adr/` (`0001-typescript-monorepo.md`…); specs em `docs/specs/` (`sintaxe.md`, `tema.md`, `componentes.md`…). |
-| D71 | **Time inicial de agentes, por função**: planejador (desde o início), implementador, QA, revisor e documentador. Sem divisão em "backend"/"frontend": o alanwind é uma biblioteca, e o agente de frontend só entra na fase 5 (site). Detalhes na seção 7. |
+| D71 | *Ajuste (D201): o agente de frontend entra depois da fase 1, para validar o mobile no ShadowPlatinum.* **Time inicial de agentes, por função**: planejador (desde o início), implementador, QA, revisor e documentador. Sem divisão em "backend"/"frontend": o alanwind é uma biblioteca, e o agente de frontend só entra na fase 5 (site). Detalhes na seção 7. |
 | D72 | **Skills**: as do projeto são montadas pelo Claude sob pedido do Alan, uma por vez, com explicação. Skills de código e de commit são do próprio Alan. Candidatas na seção 7. |
 | D73 | **Fluxo de git**: duas skills do Alan, `conventional-commits` e `fluxo-de-branches` (em `.claude/skills/`). Commits em Conventional Commits, com tipo e escopo em inglês e descrição em português. Branches `main` (releases com tag), `develop` (integração) e `feature/`, `fix/`, `docs/`, `hotfix/` etc. PR para a branch de origem, corpo em português, **squash merge** feito pelo Alan. **Sem nenhuma atribuição ao Claude** em commits e PRs. |
 | D74 | **Qualidade de código**: skill do Alan `codigo-limpo` (em `.claude/skills/`). Clean Code e Clean Architecture com pragmatismo: `core` é o domínio puro e sem API de plataforma; emissores são adaptadores; componentes, plugin, CDN e CLI são a borda; dependências apontam sempre para o `core`, e a IR é o contrato entre as camadas. Sem redundância (uma fonte da verdade, regra de três), sem código morto e sem arquivos mortos (Knip no CI). Identificadores e comentários do código em inglês; documentação em português. Confirma a proposta de regras de dependência da seção 14. |
@@ -260,6 +260,7 @@ próprios diferenciais**.
 | D198 | **Número logo depois do prefixo de cor é nome mal escrito.** `bg-30` e `text-0` (um número no lugar do papel) geram `AW101` (classe desconhecida), não `AW102` (papel inexistente): um número não é nome de papel. Segue o espírito da D194 e da D196. O Alan seguiu a recomendação da orquestração. |
 | D199 | **Qualquer resto que começa com dígito depois de `bg-` ou `text-` é nome mal escrito.** Amplia a D198: `bg-1.5`, `bg-030` e `text-2xl` também geram `AW101`, não `AW102`. Regra única: começou com número depois do prefixo de cor, é `AW101`. `border-<n>` continua sendo espessura (R62). O Alan seguiu a recomendação da orquestração. |
 | D200 | **Variante descartada inteira só mostra o erro da variante.** Quando a variante inteira é descartada, por nome desconhecido (`hoover(w=10rem)` dá só `AW004`) ou por condições impossíveis (`dark(light(w=10rem))` dá só `AW202`), os itens de dentro não geram diagnóstico próprio (nem `AW008`, nem `AW101`). Segue a regra da variante não fechada, em que só sai o `AW001` (D188). O Alan seguiu a recomendação da orquestração. |
+| D201 | **Skill e agente `frontend` depois da fase 1.** Quando a fase 1 for concluída, criar a skill e o subagente `frontend`, baseados no alanwind, para ir validando a versão mobile no projeto do Alan (a cópia do ShadowPlatinum, D80). As falhas e as possíveis melhorias que ele encontrar viram registro: ele devolve um relatório à sessão principal (subagentes não falam entre si); a sessão principal manda o `documentador` anotar os achados em `docs/` e transforma falha confirmada em tarefa (planejador) ou pergunta ao Alan. O Alan deixou a escolha de quem anota com a orquestração. Ajusta a D71, que deixava o frontend só para a fase 5. |
 
 ### 3.1 Alvo técnico de referência (Expo SDK 58)
 
@@ -415,7 +416,8 @@ e "frontend", porque o alanwind é uma biblioteca.
 | **Revisor** | Confere o diff contra spec, ADRs, convenções e zero dependências. Devolve aprovado ou lista de problemas. | Nada |
 | **Documentador** | Mantém specs e doc de uso em sincronia com o código; aponta decisões que não chegaram na spec. | Só `docs/` |
 
-Ficam para depois: agente de frontend (só na fase 5, site), infra/CI e segurança
+Ficam para depois: agente de frontend (depois da fase 1, para validar o
+mobile no ShadowPlatinum, D201; o site continua na fase 5), infra/CI e segurança
 (começam como skills, se precisar).
 
 **Skills (D72)**: as skills do projeto são montadas pelo Claude **quando o Alan
@@ -691,6 +693,9 @@ Pode esperar:
 - 2026-12-01 (Claude Code): variante descartada inteira só mostra o erro da
   variante, sem diagnóstico dos itens de dentro (D200). O Alan reaprovou
   `sintaxe.md` (R76) e mandou referências visuais para a web (seção 6).
+- 2026-12-01 (Claude Code): skill e agente `frontend` depois da fase 1, para
+  validar o mobile no ShadowPlatinum, com achados anotados pelo
+  `documentador` (D201, ajusta a D71).
 
 ## 11. Vocabulário base (rascunho em construção)
 
