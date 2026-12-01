@@ -1,12 +1,11 @@
 # Spec: sintaxe do look
 
-Status: **aprovado** (pelo Alan em 2026-12-01, de novo depois das D192 a
-D194, D196 e D197) ·
+Status: **em revisão** (D198; antes aprovado pelo Alan em 2026-12-01) ·
 Decisões de origem: D7, D13,
 D15 a D20,
 D23, D26 a D31, D33 a D38, D41 a D45, D49, D58, D59, D61 a D63, D66, D77, D78,
 D82 a D89, D91 a D98, D100 a D106, D110, D117, D118, D122 a D127, D129, D131,
-D133 a D140, D144 a D146, D149, D185, D188, D192 a D194, D196, D197
+D133 a D140, D144 a D146, D149, D185, D188, D192 a D194, D196 a D198
 
 Gramática do `look`: tokens, variantes aninháveis, valor livre com `=`,
 opacidade, atalhos, vocabulário da fase 1, regra de conflito e diagnósticos.
@@ -342,6 +341,8 @@ Fica de fora (outras specs):
   família que não aceita gera `AW009` com qualquer valor (`align=left`,
   `font=mono`); família desconhecida gera `AW101` (`foo=abc`). `AW008` vale só
   para valor inválido em família que aceita `=` (`w=10rem`) (D197).
+- **R75.** Número logo depois do prefixo de cor, no lugar do papel (`bg-30`,
+  `text-0`, `border-50`), DEVE gerar `AW101`, não `AW102` (D198).
 
 ## 4. Gramática (EBNF)
 
@@ -1055,8 +1056,8 @@ Notas:
 
 ## 11. Ainda não definido
 
-Status do documento: **aprovado**. Não há lacunas: as perguntas das rodadas
-anteriores foram respondidas nas D136 a D139.
+Status do documento: **em revisão** (D198). Não há lacunas: as perguntas das
+rodadas anteriores foram respondidas nas D136 a D139.
 
 ### 11.1 Lacunas (viram pergunta ao Alan)
 

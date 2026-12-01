@@ -127,7 +127,7 @@ próprios diferenciais**.
 | D65 | **No HTML puro, o plugin de build reescreve o `look`** por uma classe gerada (ex.: `class="aw-x7f2"`) no HTML final, e o CSS usa essa classe. Funciona com qualquer variante agrupada (`hover(bg-raised shadow-md)`). No código-fonte continua existindo só o `look` (D42). O script da CDN (D55) faz o equivalente no navegador. |
 | D66 | **Tipagem estrita entra na fase 1**, junto com o núcleo da D60: autocomplete e erro de tipo para classes e tokens inválidos desde o início (D20). Aviso de contraste, utilitários de acessibilidade e tema customizável **não** foram marcados para a fase 1 e serão distribuídos na divisão em fases. |
 | D67 | **Monorepo com `packages/` e `apps/`.** Libs publicáveis ficam em `packages/` (`core`, `native`, `css`, `vite-plugin`, `cdn`, `cli`). O que roda e não é publicado fica em `apps/` (`playground-expo` para testar no RN, `site` para a documentação). Estrutura completa na seção 14. |
-| D68 | **Nomes no npm: `alanwind` + `@alanwind/*`.** O pacote `alanwind` é a porta de entrada (D56) e reexporta o principal; os pacotes internos são publicados com escopo (`@alanwind/core`, `@alanwind/native`, `@alanwind/vite-plugin`…). O nome continua provisório (D12), então a disponibilidade no npm precisa ser conferida antes de publicar. |
+| D68 | **Nomes no npm: `alanwind` + `@alanwind/*`.** O pacote `alanwind` é a porta de entrada (D56) e reexporta o principal; os pacotes internos são publicados com escopo (`@alanwind/core`, `@alanwind/native`, `@alanwind/vite-plugin`…). A disponibilidade no npm precisa ser conferida antes de publicar. *Ajuste (D121): o nome alanwind é definitivo, não mais provisório.* |
 | D69 | *Ajuste (D114): componentes RN são testados com Jest (`jest-expo`).* **Ferramentas de desenvolvimento**: pnpm workspaces, Turborepo (cache de build e testes), Vitest (testes), tsup (geração dos pacotes) e Biome (lint e formatação). São só ferramentas de desenvolvimento; a regra de zero dependências de runtime (D20) continua valendo para os pacotes publicados. |
 | D70 | **Organização de `docs/`**: este arquivo (`00-visao-e-decisoes.md`) vira o índice da visão; `01-referencias-e-ideias.md` guarda as referências; `02-fases.md` guarda a divisão em fases; ADRs numerados em `docs/adr/` (`0001-typescript-monorepo.md`…); specs em `docs/specs/` (`sintaxe.md`, `tema.md`, `componentes.md`…). |
 | D71 | **Time inicial de agentes, por função**: planejador (desde o início), implementador, QA, revisor e documentador. Sem divisão em "backend"/"frontend": o alanwind é uma biblioteca, e o agente de frontend só entra na fase 5 (site). Detalhes na seção 7. |
@@ -257,6 +257,7 @@ próprios diferenciais**.
 | D195 | **A PR única da fase 1 entra com merge commit.** A PR `feature/fase-1` → `develop` (D191) não é espremida num commit só (squash): entra com merge commit, para a `develop` guardar um commit por tarefa e dar para achar ou desfazer uma tarefa. Exceção à regra de squash do `CLAUDE.md` só para essa PR. O Alan seguiu a recomendação da orquestração. |
 | D196 | **`AW103` na escala por nome só para nome no formato da escala.** Em `type-*`, só sufixo no formato `Nxl` fora da escala (`type-4xl`, `type-5xl`) gera `AW103`. Outro sufixo (`type-lgg`, `type-huge`) gera `AW101` com a sugestão da R51 (`type-lgg` → `type-lg`), e `type-` vazio gera `AW101`. Segue o espírito da D194. O Alan seguiu a recomendação da orquestração. |
 | D197 | **A família é conferida antes do valor no valor livre.** `=` em família que não aceita valor livre gera `AW009`, seja qual for o valor: `align=left`, `font=mono` e `weight=600` dizem que a classe não aceita `=` (o certo é `align-left`). Família desconhecida com `=` gera `AW101`, também com valor em texto (`foo=abc`). O `AW008` fica para valor inválido em família que aceita `=` (`w=10rem`). O Alan escolheu dizer que o `align` não aceita `=`, e seguiu a recomendação da orquestração no resto. Complementa a R21 e a D192. |
+| D198 | **Número logo depois do prefixo de cor é nome mal escrito.** `bg-30`, `text-0` e `border-50` (um número no lugar do papel) geram `AW101` (classe desconhecida), não `AW102` (papel inexistente): um número não é nome de papel. Segue o espírito da D194 e da D196. O Alan seguiu a recomendação da orquestração. |
 
 ### 3.1 Alvo técnico de referência (Expo SDK 58)
 
@@ -672,6 +673,9 @@ Pode esperar:
   formato `Nxl` (D196).
 - 2026-12-01 (Claude Code): a família é conferida antes do valor no valor
   livre (D197). O Alan reaprovou `sintaxe.md` (R70 a R74).
+- 2026-12-01 (Claude Code): número logo depois do prefixo de cor (`bg-30`)
+  gera `AW101` (D198). Tiradas as menções a nome provisório que ainda
+  restavam (D68, ADR 0001): o nome alanwind é definitivo (D121).
 
 ## 11. Vocabulário base (rascunho em construção)
 
