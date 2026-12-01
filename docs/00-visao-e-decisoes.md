@@ -656,7 +656,7 @@ Pode esperar:
   revisor aprovado.
 - 2026-12-01 (Claude Code): a borda da elevação no escuro é o token
   `border-subtle` (D190). O Alan reaprovou `sintaxe.md` (D185, D188) e
-  `emissor-native.md` (D184, D187).
+  `emissor-native.md` (D184, D187) e, depois da D190, `tema.md`.
 
 ## 11. Vocabulário base (rascunho em construção)
 
