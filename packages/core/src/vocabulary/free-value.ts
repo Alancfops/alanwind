@@ -1,4 +1,18 @@
-import type { FreeValue } from './syntax-tree.js';
+/** Free value already classified by its lexical shape (sintaxe.md, 4.1). */
+export type FreeValue =
+  | {
+      readonly kind: 'number';
+      readonly value: number;
+      /** `true` when written with `%`. */
+      readonly percent: boolean;
+    }
+  | {
+      readonly kind: 'color';
+      /** Hex as written, with `#` and 3, 6 or 8 digits. */
+      readonly hex: string;
+      /** Number after `/`; whether it is in the scale is up to the family. */
+      readonly opacity?: number;
+    };
 
 const NUMBER_VALUE = /^-?\d+(\.\d+)?%?$/;
 // The opacity is any integer here; the scale (D98) is checked by the family.
@@ -8,19 +22,6 @@ const DECIMAL_COMMA = /^-?\d+,\d/;
 const LEADING_DOT = /^-?\.\d/;
 const DECIMAL_COMMA_NUMBER = /^-?\d+,\d+$/;
 const LEADING_DOT_NUMBER = /^-?\.\d+$/;
-// R21: the families that take a number; only `bg`, `text` and `border` take a
-// color. The parser has no vocabulary, so this is all it knows (D188).
-const NUMERIC_FAMILIES = new Set([
-  'pad',
-  'margin',
-  'gap',
-  'w',
-  'h',
-  'size',
-  'round',
-  'type',
-  'leading',
-]);
 // D118: palette tones (`red-40`) only come back with the palette.
 const PALETTE_TONE = /^[a-z]+-\d+$/;
 
@@ -41,11 +42,6 @@ export function classifyFreeValue(text: string): FreeValue | undefined {
     hex: color[1],
     ...(opacity === undefined ? {} : { opacity }),
   };
-}
-
-/** Whether the family of a free value takes a number, never a color. */
-export function isNumericFamily(family: string): boolean {
-  return NUMERIC_FAMILIES.has(family.split('-')[0] ?? '');
 }
 
 /** The obvious fix of a rejected value (`10,5` -> `10.5`), if there is one. */

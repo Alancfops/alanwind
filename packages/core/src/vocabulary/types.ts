@@ -2,8 +2,8 @@
 // (funcionamento-interno.md R43, D83, D90). A family file only fills these in.
 import type { DiagnosticInput } from '../diagnostics/diagnostics.js';
 import type { PropsMap, StyleMap } from '../ir/types.js';
-import type { FreeValue } from '../parser/syntax-tree.js';
 import type { DefaultTheme } from '../theme/default-theme.js';
+import type { FreeValue } from './free-value.js';
 
 /** Conflict level among classes that define the same property (5.9, D58). */
 export type Specificity = 1 | 2 | 3;

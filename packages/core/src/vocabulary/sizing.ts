@@ -1,8 +1,8 @@
 // Size classes: `w`, `h` and `size` (sintaxe.md 5.4, R17, R61; D98, D125).
 import type { Dimension, ScreenSize } from '../ir/types.js';
-import type { FreeValue } from '../parser/syntax-tree.js';
 import type { DefaultTheme } from '../theme/default-theme.js';
 import { defaultTheme } from '../theme/default-theme.js';
+import type { FreeValue } from './free-value.js';
 import type {
   ClassDefinition,
   ClassFamily,

@@ -2,9 +2,9 @@
 // R21, R31, R33, R60). The IR always has explicit sides (R12): `pad-4` is four
 // declarations, one per side, so the conflict rule can compare each one.
 import type { Dimension, StyleMap } from '../ir/types.js';
-import type { FreeValue } from '../parser/syntax-tree.js';
 import type { DefaultTheme } from '../theme/default-theme.js';
 import { defaultTheme } from '../theme/default-theme.js';
+import type { FreeValue } from './free-value.js';
 import type {
   ClassDefinition,
   ClassFamily,

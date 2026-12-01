@@ -3,9 +3,9 @@
 // Every value comes from the theme; nothing is copied here (R30).
 import { suggestClosest } from '../diagnostics/diagnostics.js';
 import type { Color, StyleMap, ThemedColor } from '../ir/types.js';
-import type { FreeValue } from '../parser/syntax-tree.js';
 import type { DefaultTheme } from '../theme/default-theme.js';
 import { defaultTheme } from '../theme/default-theme.js';
+import type { FreeValue } from './free-value.js';
 import type {
   ClassDefinition,
   ClassFamily,

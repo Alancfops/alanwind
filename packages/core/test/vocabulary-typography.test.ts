@@ -288,10 +288,11 @@ describe('= in a family without free value: AW009 (sintaxe R21, 7.6)', () => {
     expect(result.diagnostics[0]?.suggestion).toBeUndefined();
   });
 
-  // `align=left` and `font=mono` are left out on purpose: the spec does not say
-  // whether a non-numeric value in a family without free value is AW008 or
-  // AW009 (reported as a question).
+  // R74 (D197): the family is checked before the value, so any value in a
+  // family without `=` is AW009, numeric or not (task 036).
   it.each<[string, number]>([
+    ['align=left', 10], // R74
+    ['font=mono', 9], // R74
     ['align=5', 7],
     ['font=3', 6],
     ['lines=2', 7],

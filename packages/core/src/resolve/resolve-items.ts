@@ -3,12 +3,14 @@ import {
   suggestClosest,
 } from '../diagnostics/diagnostics.js';
 import type { Condition, Diagnostic, Position } from '../ir/types.js';
-import type {
-  FreeValue,
-  SyntaxItem,
-  VariantNode,
-} from '../parser/syntax-tree.js';
+import type { SyntaxItem, VariantNode } from '../parser/syntax-tree.js';
 import type { DefaultTheme } from '../theme/default-theme.js';
+import {
+  classifyFreeValue,
+  describeInvalidValue,
+  type FreeValue,
+  suggestFreeValue,
+} from '../vocabulary/free-value.js';
 import type { Vocabulary } from '../vocabulary/index.js';
 import type {
   Declaration,
@@ -83,7 +85,8 @@ export function resolveItems(
 }
 
 // An unknown variant is dropped whole (R50); an impossible condition is
-// dropped with `AW202` on the innermost variant (R44, D138).
+// dropped with `AW202` on the innermost variant (R44, D138). A dropped variant
+// reports only itself, so the syntax errors inside it go too (R76, D200).
 function resolveVariant(
   variant: VariantNode,
   theme: DefaultTheme,
@@ -117,10 +120,14 @@ function resolveVariant(
       ],
     };
   }
-  return resolveItems(variant.items, theme, vocabulary, {
+  const inner = resolveItems(variant.items, theme, vocabulary, {
     when,
     occurrence: position.start,
   });
+  return {
+    classes: inner.classes,
+    diagnostics: [...(variant.diagnostics ?? []), ...inner.diagnostics],
+  };
 }
 
 function resolveClass(
@@ -161,18 +168,19 @@ function resolveFreeToken(
   theme: DefaultTheme,
   vocabulary: Vocabulary,
 ): UnplacedClass | Diagnostic {
-  const { family, value, position } = token;
+  const { family, value: rawValue, position } = token;
+  // R74: the family is checked before the value.
   const forms = vocabulary.findFreeForms(family);
   if (forms.length === 0) {
-    return resolveUnknownFreeFamily(family, value, position, vocabulary);
+    return resolveUnknownFreeFamily(family, rawValue, position, vocabulary);
   }
-  const form = forms.find((candidate) => isAccepted(value, candidate.accepts));
-  if (form === undefined) {
-    return createDiagnostic({
-      code: 'AW008',
-      position,
-      args: [describeValue(value), family],
-    });
+  const value = classifyFreeValue(rawValue);
+  const form =
+    value === undefined
+      ? undefined
+      : forms.find((candidate) => isAccepted(value, candidate.accepts));
+  if (value === undefined || form === undefined) {
+    return invalidValueDiagnostic(position, family, rawValue);
   }
   const rejection = form.reject?.(value, theme);
   if (rejection !== undefined)
@@ -188,20 +196,35 @@ function resolveFreeToken(
 // the family itself is unknown.
 function resolveUnknownFreeFamily(
   family: string,
-  value: FreeValue,
+  rawValue: string,
   position: Position,
   vocabulary: Vocabulary,
 ): Diagnostic {
   if (vocabulary.isFamily(family)) {
     return createDiagnostic({ code: 'AW009', position, args: [family] });
   }
-  const text = describeValue(value);
   const closest = suggestClosest(family, vocabulary.freeFamilies);
   return createDiagnostic({
     code: 'AW101',
     position,
-    args: [`${family}=${text}`],
-    suggestion: closest === undefined ? undefined : `${closest}=${text}`,
+    args: [`${family}=${rawValue}`],
+    suggestion: closest === undefined ? undefined : `${closest}=${rawValue}`,
+  });
+}
+
+function invalidValueDiagnostic(
+  position: Position,
+  family: string,
+  rawValue: string,
+): Diagnostic {
+  const problem = describeInvalidValue(rawValue);
+  const fixed = suggestFreeValue(rawValue);
+  return createDiagnostic({
+    code: 'AW008',
+    position,
+    args:
+      problem === undefined ? [rawValue, family] : [rawValue, family, problem],
+    ...(fixed === undefined ? {} : { suggestion: `${family}=${fixed}` }),
   });
 }
 
@@ -209,15 +232,4 @@ function isAccepted(value: FreeValue, accepts: FreeValueAcceptance): boolean {
   if (value.kind === 'color') return accepts.color;
   if (value.value < 0 && !accepts.negative) return false;
   return value.percent ? accepts.percent : accepts.number;
-}
-
-// Rebuilds the value for messages; the exact text is not part of the contract
-// (R40).
-function describeValue(value: FreeValue): string {
-  if (value.kind === 'number') {
-    return `${value.value}${value.percent ? '%' : ''}`;
-  }
-  return value.opacity === undefined
-    ? value.hex
-    : `${value.hex}/${value.opacity}`;
 }
