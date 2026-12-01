@@ -2,8 +2,12 @@ import {
   createDiagnostic,
   suggestClosest,
 } from '../diagnostics/diagnostics.js';
-import type { Diagnostic, Position } from '../ir/types.js';
-import type { FreeValue, SyntaxItem } from '../parser/syntax-tree.js';
+import type { Condition, Diagnostic, Position } from '../ir/types.js';
+import type {
+  FreeValue,
+  SyntaxItem,
+  VariantNode,
+} from '../parser/syntax-tree.js';
 import type { DefaultTheme } from '../theme/default-theme.js';
 import type { Vocabulary } from '../vocabulary/index.js';
 import type {
@@ -11,13 +15,34 @@ import type {
   FreeValueAcceptance,
   Specificity,
 } from '../vocabulary/types.js';
-import { isVariantName } from '../vocabulary/variants.js';
+import {
+  isVariantName,
+  variantAtom,
+  variantNames,
+} from '../vocabulary/variants.js';
+import { addAtom, isContradiction } from './conditions.js';
 
 /** A class or free token that the vocabulary understood. */
 export interface ResolvedClass {
+  /** Canonical condition of the variants around the item (R13, R14). */
+  readonly when: Condition;
+  /**
+   * Where the innermost variant around the item starts: each occurrence of a
+   * variant is its own layer (R15). `undefined` outside any variant.
+   */
+  readonly occurrence?: number;
   readonly position: Position;
   readonly specificity: Specificity;
   readonly declarations: readonly Declaration[];
+}
+
+// What the vocabulary knows of an item; the variants around it add the scope.
+type UnplacedClass = Omit<ResolvedClass, 'when' | 'occurrence'>;
+
+/** The variants around an item. */
+interface Scope {
+  readonly when: Condition;
+  readonly occurrence?: number;
 }
 
 export interface ResolvedItems {
@@ -29,26 +54,73 @@ export interface ResolvedItems {
 
 /**
  * Looks each item up in the vocabulary. A token it does not understand is
- * dropped with a diagnostic and the rest goes on (R42).
+ * dropped with a diagnostic and the rest goes on (R42). Variants add their
+ * atom to the condition of the items inside them.
  */
 export function resolveItems(
   items: readonly SyntaxItem[],
   theme: DefaultTheme,
   vocabulary: Vocabulary,
+  scope: Scope = { when: [] },
 ): ResolvedItems {
   const classes: ResolvedClass[] = [];
   const diagnostics: Diagnostic[] = [];
   for (const item of items) {
-    // Variants become condition layers in their own stage (D140).
-    if (item.kind === 'variant') continue;
+    if (item.kind === 'variant') {
+      const inner = resolveVariant(item, theme, vocabulary, scope.when);
+      classes.push(...inner.classes);
+      diagnostics.push(...inner.diagnostics);
+      continue;
+    }
     const outcome =
       item.kind === 'class'
         ? resolveClass(item.name, item.position, theme, vocabulary)
         : resolveFreeToken(item, theme, vocabulary);
     if ('code' in outcome) diagnostics.push(outcome);
-    else classes.push(outcome);
+    else classes.push({ ...outcome, ...scope });
   }
   return { classes, diagnostics };
+}
+
+// An unknown variant is dropped whole (R50); an impossible condition is
+// dropped with `AW202` on the innermost variant (R44, D138).
+function resolveVariant(
+  variant: VariantNode,
+  theme: DefaultTheme,
+  vocabulary: Vocabulary,
+  outer: Condition,
+): ResolvedItems {
+  const { name, position } = variant;
+  if (!isVariantName(name)) {
+    return {
+      classes: [],
+      diagnostics: [
+        createDiagnostic({
+          code: 'AW004',
+          position,
+          args: [name],
+          suggestion: suggestClosest(name, variantNames),
+        }),
+      ],
+    };
+  }
+  const when = addAtom(outer, variantAtom(name, theme));
+  if (isContradiction(when)) {
+    return {
+      classes: [],
+      diagnostics: [
+        createDiagnostic({
+          code: 'AW202',
+          position,
+          args: [when.first, when.second],
+        }),
+      ],
+    };
+  }
+  return resolveItems(variant.items, theme, vocabulary, {
+    when,
+    occurrence: position.start,
+  });
 }
 
 function resolveClass(
@@ -56,7 +128,7 @@ function resolveClass(
   position: Position,
   theme: DefaultTheme,
   vocabulary: Vocabulary,
-): ResolvedClass | Diagnostic {
+): UnplacedClass | Diagnostic {
   const definition = vocabulary.findClass(name);
   if (definition !== undefined) {
     return {
@@ -88,7 +160,7 @@ function resolveFreeToken(
   token: Extract<SyntaxItem, { kind: 'free' }>,
   theme: DefaultTheme,
   vocabulary: Vocabulary,
-): ResolvedClass | Diagnostic {
+): UnplacedClass | Diagnostic {
   const { family, value, position } = token;
   const forms = vocabulary.findFreeForms(family);
   if (forms.length === 0) {

@@ -139,7 +139,6 @@ describe('bad part dropped, the rest kept (R42)', () => {
         ['AW002', 9, 10],
       ],
     ],
-    ['hover(pad-2))', [['AW002', 12, 13]]],
     [
       'foo bar) baz',
       [
@@ -155,13 +154,35 @@ describe('bad part dropped, the rest kept (R42)', () => {
     expect(result.props).toStrictEqual(EMPTY.props);
     expect(diagsOf(look)).toStrictEqual(expected);
   });
+
+  // sintaxe 7.6 (R50): the stray `)` is dropped and the variant still holds
+  // its item, so pad-2 applies under [hover].
+  it('hover(pad-2)) keeps pad-2 under hover and reports the stray )', () => {
+    const result = resolveLook('hover(pad-2))');
+    expect(result.style).toStrictEqual({
+      layers: [
+        {
+          when: [{ kind: 'state', state: 'hover' }],
+          declarations: {
+            paddingTop: 8,
+            paddingRight: 8,
+            paddingBottom: 8,
+            paddingLeft: 8,
+          },
+        },
+      ],
+    });
+    expect(result.props).toStrictEqual(EMPTY.props);
+    expect(diagsOf('hover(pad-2))')).toStrictEqual([['AW002', 12, 13]]);
+  });
 });
 
 describe('diagnostic order (R39)', () => {
   it('two diagnostics at the same start come in code order', () => {
-    // hover(foo)bar: AW010 and AW101 both start at 10 (sintaxe 7.6).
-    // The inside of hover(...) is task 028, so nothing is reported at 6.
+    // hover(foo)bar: foo inside the variant is AW101[6,9); AW010 and AW101
+    // both start at 10 for the glued `bar` (sintaxe 7.6), AW010 first.
     expect(diagsOf('hover(foo)bar')).toStrictEqual([
+      ['AW101', 6, 9],
       ['AW010', 10, 13],
       ['AW101', 10, 13],
     ]);
@@ -249,6 +270,7 @@ describe('a fake registry (createVocabulary)', () => {
     expect(classes).toStrictEqual([
       {
         position: { start: 0, end: 7 },
+        when: [], // outside any variant: always applies (R14)
         specificity: 2,
         declarations: [
           { target: 'style', property: 'pad.left', ir: { paddingLeft: 8 } },

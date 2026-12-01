@@ -1,11 +1,5 @@
 import { sortDiagnostics } from '../diagnostics/diagnostics.js';
-import type {
-  PropsLayer,
-  PropsMap,
-  ResolvedLook,
-  StyleLayer,
-  StyleMap,
-} from '../ir/types.js';
+import type { PropsLayer, ResolvedLook, StyleLayer } from '../ir/types.js';
 import { parseLook } from '../parser/parse-look.js';
 import type { DefaultTheme } from '../theme/default-theme.js';
 import { defaultTheme } from '../theme/default-theme.js';
@@ -32,35 +26,39 @@ export function resolveLook(
   };
 }
 
-// Items without a variant form one layer with an empty condition; no
-// declaration, no layer (R15). The conflict rule (R36, R37) has its own
-// stage; here a later declaration of a property replaces the earlier one.
+// Provisional: one layer per occurrence of a variant, plus one for what is
+// outside any variant, in order of appearance and never merged (R15); no
+// declaration, no layer. Ordering (R16) and the conflict rule (R36, R37) have
+// their own stage; here a later declaration of a property replaces the
+// earlier one in the same layer.
 function assembleLayers(
   classes: readonly ResolvedClass[],
 ): Pick<ResolvedLook, 'style' | 'props'> {
-  let style: StyleMap = {};
-  let props: PropsMap = {};
-  for (const { declarations } of classes) {
+  const styleLayers = new Map<number | undefined, StyleLayer>();
+  const propsLayers = new Map<number | undefined, PropsLayer>();
+  for (const { when, occurrence: key, declarations } of classes) {
     for (const declaration of declarations) {
       if (declaration.target === 'style') {
-        style = { ...style, ...declaration.ir };
+        const layer = styleLayers.get(key) ?? { when, declarations: {} };
+        styleLayers.set(key, {
+          when,
+          declarations: { ...layer.declarations, ...declaration.ir },
+        });
       } else {
-        props = { ...props, ...declaration.ir };
+        const layer = propsLayers.get(key) ?? { when, declarations: {} };
+        propsLayers.set(key, {
+          when,
+          declarations: { ...layer.declarations, ...declaration.ir },
+        });
       }
     }
   }
-  const styleLayers: StyleLayer[] = isEmpty(style)
-    ? []
-    : [{ when: [], declarations: style }];
-  const propsLayers: PropsLayer[] = isEmpty(props)
-    ? []
-    : [{ when: [], declarations: props }];
   return {
-    style: { layers: styleLayers },
-    props: { layers: propsLayers },
+    style: { layers: [...styleLayers.values()].filter(hasDeclarations) },
+    props: { layers: [...propsLayers.values()].filter(hasDeclarations) },
   };
 }
 
-function isEmpty(map: StyleMap | PropsMap): boolean {
-  return Object.keys(map).length === 0;
+function hasDeclarations(layer: StyleLayer | PropsLayer): boolean {
+  return Object.keys(layer.declarations).length > 0;
 }
