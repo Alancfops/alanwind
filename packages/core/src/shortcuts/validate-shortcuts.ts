@@ -59,7 +59,7 @@ export function validateShortcuts(
   );
   const shortcuts = new Map<string, string>();
   for (const [name, text] of named) {
-    const cycle = findCycleReference(name, references);
+    const cycle = findCycle(name, references);
     if (cycle === undefined) {
       shortcuts.set(name, text);
       continue;
@@ -68,7 +68,7 @@ export function validateShortcuts(
       createDiagnostic({
         code: 'AW301',
         position: cycle.position,
-        args: [name, cycle.target],
+        args: cycle.path,
         origin: { shortcut: name, position: cycle.position },
       }),
     );
@@ -101,28 +101,56 @@ function findReferences(
   return references;
 }
 
-// The first reference of `name` that leads back to `name`, if any.
-function findCycleReference(
-  name: string,
-  references: ReadonlyMap<string, readonly Reference[]>,
-): Reference | undefined {
-  return references
-    .get(name)
-    ?.find((reference) => reaches(reference.target, name, references));
+interface Cycle {
+  /** The reference of the shortcut that closes the cycle. */
+  readonly position: Position;
+  /** Names from the shortcut back to itself: `[a, b, c, a]` (R77). */
+  readonly path: readonly string[];
 }
 
-function reaches(
+// The cycle through the first reference of `name` that leads back to `name`,
+// following references in `define` text order, so the result is stable (R77).
+function findCycle(
+  name: string,
+  references: ReadonlyMap<string, readonly Reference[]>,
+): Cycle | undefined {
+  for (const { target, position } of references.get(name) ?? []) {
+    const middle = pathBack(target, name, references);
+    if (middle !== undefined) {
+      return { position, path: [name, ...middle, name] };
+    }
+  }
+  return undefined;
+}
+
+// Names walked from `from` (inclusive) up to the one just before `goal`, by a
+// depth-first walk in reference order; undefined when `goal` is unreachable.
+function pathBack(
   from: string,
   goal: string,
   references: ReadonlyMap<string, readonly Reference[]>,
-): boolean {
-  const visited = new Set<string>();
-  const pending = [from];
-  for (let name = pending.pop(); name !== undefined; name = pending.pop()) {
-    if (name === goal) return true;
-    if (visited.has(name)) continue;
-    visited.add(name);
-    for (const { target } of references.get(name) ?? []) pending.push(target);
+): readonly string[] | undefined {
+  const cameFrom = new Map<string, string>();
+  const pending: [name: string, via: string][] = [[from, goal]];
+  for (let step = pending.pop(); step !== undefined; step = pending.pop()) {
+    const [name, via] = step;
+    if (cameFrom.has(name)) continue;
+    cameFrom.set(name, via);
+    if (name === goal) return walkBack(via, goal, cameFrom);
+    const targets = (references.get(name) ?? []).map(({ target }) => target);
+    for (const target of targets.reverse()) pending.push([target, name]);
   }
-  return false;
+  return undefined;
+}
+
+function walkBack(
+  last: string,
+  goal: string,
+  cameFrom: ReadonlyMap<string, string>,
+): readonly string[] {
+  const names: string[] = [];
+  for (let name = last; name !== goal; name = cameFrom.get(name) ?? goal) {
+    names.push(name);
+  }
+  return names.reverse();
 }

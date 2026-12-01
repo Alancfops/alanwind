@@ -221,3 +221,122 @@ describe('never throws', () => {
     expect(define).toStrictEqual({ a: 'b', b: 'a', c: 'pad-4' });
   });
 });
+
+// Task 037, docs/specs/sintaxe.md R77 (D202): the AW301 message shows the whole
+// cycle, starting and ending at the diagnosed shortcut. Only the tail
+// `: {cycle}.` is checked (the rest of the sentence is not a contract, R40).
+const aw301 = (define: Define) => {
+  const found = new Map<string, string>();
+  for (const d of validateShortcuts(define).diagnostics) {
+    if (d.code === 'AW301' && d.origin?.shortcut !== undefined) {
+      found.set(d.origin.shortcut, d.message);
+    }
+  }
+  return found;
+};
+
+const expectCycleTail = (message: string | undefined, cycle: string) => {
+  const tail = `: ${cycle}.`;
+  expect(message?.slice(-tail.length)).toBe(tail);
+};
+
+describe('AW301 message shows the whole cycle (R77, D202)', () => {
+  it.each<[string, Define, Record<string, string>]>([
+    // task 037 / tema.md 7.3
+    ['cycle of 2', { a: 'b', b: 'a' }, { a: 'a -> b -> a', b: 'b -> a -> b' }],
+    // R77 own example, each shortcut in its rotation
+    [
+      'cycle of 3',
+      { a: 'b pad-2', b: 'c', c: 'a' },
+      { a: 'a -> b -> c -> a', b: 'b -> c -> a -> b', c: 'c -> a -> b -> c' },
+    ],
+    // R77: a shortcut that uses itself gives `a -> a`
+    ['self reference', { a: 'a' }, { a: 'a -> a' }],
+    // R44 + R77: a shortcut inside a variant counts
+    ['self reference in variant', { a: 'hover(a)' }, { a: 'a -> a' }],
+    [
+      'cycle through a variant',
+      { a: 'hover(b)', b: 'a' },
+      { a: 'a -> b -> a', b: 'b -> a -> b' },
+    ],
+    // R77: plain classes are not part of the cycle
+    [
+      'plain class before the shortcut',
+      { a: 'pad-2 b', b: 'a' },
+      { a: 'a -> b -> a', b: 'b -> a -> b' },
+    ],
+  ])('%j', (_name, define, expected) => {
+    const found = aw301(define);
+    expect([...found.keys()].sort()).toStrictEqual(
+      Object.keys(expected).sort(),
+    );
+    for (const [name, cycle] of Object.entries(expected)) {
+      expectCycleTail(found.get(name), cycle);
+    }
+  });
+
+  // Decision in task 034: a shortcut outside the cycle that uses a shortcut
+  // of the cycle stays valid on load, with no AW301 (task 037, "Casos").
+  it.each<[string, Define, Record<string, string>]>([
+    [
+      'outside shortcut using a cycle shortcut',
+      { a: 'b', b: 'a', d: 'a pad-4' },
+      { a: 'a -> b -> a', b: 'b -> a -> b' },
+    ],
+    [
+      'outside shortcut using a self cycle',
+      { a: 'a', d: 'a' },
+      { a: 'a -> a' },
+    ],
+  ])('%j', (_name, define, expected) => {
+    const result = validateShortcuts(define);
+    const found = aw301(define);
+    expect([...found.keys()].sort()).toStrictEqual(
+      Object.keys(expected).sort(),
+    );
+    for (const [name, cycle] of Object.entries(expected)) {
+      expectCycleTail(found.get(name), cycle);
+    }
+    expect([...result.shortcuts.keys()]).toStrictEqual(['d']);
+    for (const message of found.values()) {
+      expect(message).not.toMatch(/\bd\b/);
+    }
+  });
+
+  it('long cycle of 200: s0 and s5 each start and end at themselves', () => {
+    const define = Object.fromEntries(
+      Array.from({ length: 200 }, (_, i) => [`s${i}`, `s${(i + 1) % 200}`]),
+    );
+    const names = Array.from({ length: 200 }, (_, i) => `s${i}`);
+    const from0 = [...names, 's0'].join(' -> ');
+    const from5 = [...names.slice(5), ...names.slice(0, 5), 's5'].join(' -> ');
+    expect(from0.split(' -> ')).toHaveLength(201);
+    const found = aw301(define);
+    expect(found.size).toBe(200);
+    expectCycleTail(found.get('s0'), from0);
+    expectCycleTail(found.get('s5'), from5);
+  });
+
+  // R77 does not say which cycle to show when a shortcut is in more than one
+  // (open question in the task): only check the shape of the message.
+  it('shortcut in two cycles: a valid cycle starting and ending at a', () => {
+    const define: Define = { a: 'b c', b: 'a', c: 'a' };
+    const uses: Record<string, string[]> = {
+      a: ['b', 'c'],
+      b: ['a'],
+      c: ['a'],
+    };
+    const message = aw301(define).get('a') ?? '';
+    const tail = message.slice(message.lastIndexOf(': ') + 2);
+    expect(tail.endsWith('.')).toBe(true);
+    const path = tail.slice(0, -1).split(' -> ');
+    expect(path[0]).toBe('a');
+    expect(path[path.length - 1]).toBe('a');
+    expect(path.length).toBeGreaterThanOrEqual(3);
+    for (let i = 0; i < path.length - 1; i++) {
+      const from = path[i] as string;
+      const to = path[i + 1] as string;
+      expect(uses[from]).toContain(to);
+    }
+  });
+});
