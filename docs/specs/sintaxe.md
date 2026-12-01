@@ -1,11 +1,12 @@
 # Spec: sintaxe do look
 
 Status: **em revisão** (aprovada pelo Alan em 2026-12-01 depois da D185 e da
-D188; volta a revisão com a D192 a D194 e a D196) · Decisões de origem: D7, D13,
+D188; volta a revisão com a D192 a D194, D196 e D197) ·
+Decisões de origem: D7, D13,
 D15 a D20,
 D23, D26 a D31, D33 a D38, D41 a D45, D49, D58, D59, D61 a D63, D66, D77, D78,
 D82 a D89, D91 a D98, D100 a D106, D110, D117, D118, D122 a D127, D129, D131,
-D133 a D140, D144 a D146, D149, D185, D188, D192 a D194, D196
+D133 a D140, D144 a D146, D149, D185, D188, D192 a D194, D196, D197
 
 Gramática do `look`: tokens, variantes aninháveis, valor livre com `=`,
 opacidade, atalhos, vocabulário da fase 1, regra de conflito e diagnósticos.
@@ -337,6 +338,10 @@ Fica de fora (outras specs):
   (`type-4xl`) DEVE gerar `AW103`. Outro sufixo (`type-lgg`, `type-huge`) e
   `type-` vazio DEVEM gerar `AW101`, com a sugestão da R51 quando houver
   (`type-lgg` → `type-lg`) (D196).
+- **R74.** No valor livre, a família DEVE ser conferida antes do valor: `=` em
+  família que não aceita gera `AW009` com qualquer valor (`align=left`,
+  `font=mono`); família desconhecida gera `AW101` (`foo=abc`). `AW008` vale só
+  para valor inválido em família que aceita `=` (`w=10rem`) (D197).
 
 ## 4. Gramática (EBNF)
 

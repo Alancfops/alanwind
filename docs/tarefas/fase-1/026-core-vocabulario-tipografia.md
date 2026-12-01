@@ -35,6 +35,9 @@ props da IR.
 
 ## Arquivos permitidos
 - Implementador: `packages/core/src/vocabulary/typography.ts`.
+  Ampliado pela orquestração na revisão: `vocabulary/types.ts` e
+  `vocabulary/index.ts` (`ClassPattern` para `lines-N`, com candidatos de
+  sugestão) e uma linha de `resolve/resolve-items.ts`.
 - QA: `packages/core/test/vocabulary-typography.test.ts`.
 
 ## Critérios de aceite

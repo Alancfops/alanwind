@@ -256,6 +256,7 @@ próprios diferenciais**.
 | D194 | **`AW103` só para número bem escrito.** O `AW103` vale para um inteiro sem zero à esquerda fora da escala (`w-17`). Sufixo mal escrito, como `w-017` ou `w-1.5`, não é valor da escala: gera `AW101` (classe desconhecida). O Alan seguiu a recomendação da orquestração. |
 | D195 | **A PR única da fase 1 entra com merge commit.** A PR `feature/fase-1` → `develop` (D191) não é espremida num commit só (squash): entra com merge commit, para a `develop` guardar um commit por tarefa e dar para achar ou desfazer uma tarefa. Exceção à regra de squash do `CLAUDE.md` só para essa PR. O Alan seguiu a recomendação da orquestração. |
 | D196 | **`AW103` na escala por nome só para nome no formato da escala.** Em `type-*`, só sufixo no formato `Nxl` fora da escala (`type-4xl`, `type-5xl`) gera `AW103`. Outro sufixo (`type-lgg`, `type-huge`) gera `AW101` com a sugestão da R51 (`type-lgg` → `type-lg`), e `type-` vazio gera `AW101`. Segue o espírito da D194. O Alan seguiu a recomendação da orquestração. |
+| D197 | **A família é conferida antes do valor no valor livre.** `=` em família que não aceita valor livre gera `AW009`, seja qual for o valor: `align=left`, `font=mono` e `weight=600` dizem que a classe não aceita `=` (o certo é `align-left`). Família desconhecida com `=` gera `AW101`, também com valor em texto (`foo=abc`). O `AW008` fica para valor inválido em família que aceita `=` (`w=10rem`). O Alan escolheu dizer que o `align` não aceita `=`, e seguiu a recomendação da orquestração no resto. Complementa a R21 e a D192. |
 
 ### 3.1 Alvo técnico de referência (Expo SDK 58)
 
@@ -669,6 +670,8 @@ Pode esperar:
   do `AW103` (D193, D194) e merge commit na PR da fase 1 (D195).
 - 2026-12-01 (Claude Code): `AW103` na escala por nome do `type` só para o
   formato `Nxl` (D196).
+- 2026-12-01 (Claude Code): a família é conferida antes do valor no valor
+  livre (D197).
 
 ## 11. Vocabulário base (rascunho em construção)
 
