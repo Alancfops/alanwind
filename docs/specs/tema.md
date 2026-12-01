@@ -1,9 +1,9 @@
 # Spec: tema
 
-Status: **aprovado** (pelo Alan em 2026-11-26, de novo depois das D144 a
-D149) · Decisões de origem: D6, D20, D22, D24, D25, D31 a D35, D43 a
-D52, D63, D64, D81, D91 a D102, D118, D119, D127 a D134, D137, D138, D144,
-D146, D149
+Status: **em revisão** (aprovada pelo Alan em 2026-11-26 depois das D144 a
+D149; volta a revisão com a D190) · Decisões de origem: D6, D20, D22, D24,
+D25, D31 a D35, D43 a D52, D63, D64, D81, D91 a D102, D118, D119, D127 a
+D134, D137, D138, D144, D146, D149, D190
 
 Tema padrão da fase 1 (cores, escalas, sombras, fontes, breakpoints), contraste
 do tema e formato do `alanwind.config.ts` com atalhos (`define`).
@@ -130,10 +130,11 @@ WCAG 2 (skill `checar-contraste`).
   camadas (D108).
 - **R18.** No escuro, `shadow-*` DEVE clarear o fundo do elemento um nível
   (`bg-page` para `bg-surface`, `bg-surface` para `bg-raised`), adicionar a
-  borda fina de largura 1 e cor `#34343A` e uma sombra preta com os valores da
-  tabela 5.7, de uma só camada. As três classes clareiam o fundo no mesmo um
-  nível: quem já está em `bg-raised` fica em `raised`; sem `bg-*`, o ponto de
-  partida é `page`. Quem escreve só coloca `shadow-md` (D45, D97, D132, D137).
+  borda fina de largura 1 e cor do token `border-subtle` do escuro (`#34343A`,
+  D190) e uma sombra preta com os valores da tabela 5.7, de uma só camada. As
+  três classes clareiam o fundo no mesmo um nível: quem já está em `bg-raised`
+  fica em `raised`; sem `bg-*`, o ponto de partida é `page`. Quem escreve só
+  coloca `shadow-md` (D45, D97, D132, D137).
 - **R34.** Na elevação do escuro, o escrito vence: a elevação só preenche o que
   falta. `bg-*` fora de `page`, `surface` e `raised` (`bg-primary`) ou
   `dark(bg...)` explícito mantêm o fundo escrito; `border` próprio mantém a
@@ -304,7 +305,7 @@ Escuro (D97, D132):
 | Parte | Valor |
 |---|---|
 | Fundo | um nível acima (`page` para `surface`, `surface` para `raised`); quem já está em `bg-raised` fica em `raised`; sem `bg-*`, parte de `page` |
-| Borda fina | largura 1, cor `#34343A` |
+| Borda fina | largura 1, cor `border-subtle` do escuro (`#34343A`, D190) |
 | `shadow-sm` | `0 1px 2px rgba(0,0,0,0.30)` |
 | `shadow-md` | `0 4px 8px rgba(0,0,0,0.35)` |
 | `shadow-lg` | `0 12px 24px rgba(0,0,0,0.40)` |

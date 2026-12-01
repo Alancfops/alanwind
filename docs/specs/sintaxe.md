@@ -1,7 +1,7 @@
 # Spec: sintaxe do look
 
-Status: **em revisão** (aprovada pelo Alan em 2026-11-26 depois das D144 a
-D149; volta a revisão com a D185 e a D188) · Decisões de origem: D7, D13,
+Status: **aprovado** (pelo Alan em 2026-12-01, de novo depois da D185 e da
+D188) · Decisões de origem: D7, D13,
 D15 a D20,
 D23, D26 a D31, D33 a D38, D41 a D45, D49, D58, D59, D61 a D63, D66, D77, D78,
 D82 a D89, D91 a D98, D100 a D106, D110, D117, D118, D122 a D127, D129, D131,
