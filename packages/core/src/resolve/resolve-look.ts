@@ -4,6 +4,7 @@ import { parseLook } from '../parser/parse-look.js';
 import type { DefaultTheme } from '../theme/default-theme.js';
 import { defaultTheme } from '../theme/default-theme.js';
 import { vocabulary } from '../vocabulary/index.js';
+import { resolveConflicts } from './conflict.js';
 import { assembleLayers } from './layers.js';
 import { resolveItems } from './resolve-items.js';
 
@@ -17,11 +18,13 @@ export function resolveLook(
 ): ResolvedLook {
   const parsed = parseLook(look);
   const resolved = resolveItems(parsed.items, theme, vocabulary);
+  const conflicts = resolveConflicts(resolved.classes, look);
   return {
-    ...assembleLayers(resolved.classes),
+    ...assembleLayers(conflicts.classes),
     diagnostics: sortDiagnostics([
       ...parsed.diagnostics,
       ...resolved.diagnostics,
+      ...conflicts.diagnostics,
     ]),
   };
 }

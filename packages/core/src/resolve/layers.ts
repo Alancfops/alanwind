@@ -11,9 +11,9 @@ type Layer = StyleLayer | PropsLayer;
 /**
  * Forms the style and props layers: one per occurrence of a variant, plus one
  * for what is outside any variant, never merged (R15, D140), in the total
- * order of R16 (D136). No declaration, no layer. The conflict rule inside a
- * condition (R36, R37, R51) is a later stage; here a later declaration of a
- * property replaces the earlier one in the same layer.
+ * order of R16 (D136). No declaration, no layer. It expects the classes after
+ * the conflict rule (R36, R37, D145), so no property repeats within a
+ * condition.
  *
  * The occurrence is identified by `ResolvedClass.occurrence`: classes with
  * the same value belong to the same layer.
