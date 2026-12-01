@@ -124,7 +124,7 @@ describe('result shape (R1)', () => {
     }
   });
 
-  it('has no empty layer and no repeated property in a layer (R7, R15)', () => {
+  it('has no empty layer (R7, R15)', () => {
     for (const look of SAMPLES) {
       const { style, props } = resolveLook(look);
       for (const layer of [...style.layers, ...props.layers]) {

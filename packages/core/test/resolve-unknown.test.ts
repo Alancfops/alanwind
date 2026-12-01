@@ -46,7 +46,7 @@ describe('unknown class (R2, R42, sintaxe 7.6)', () => {
     ['Pad-4', [['AW101', 0, 5]]],
     ['pad_4', [['AW101', 0, 5]]],
     ['a', [['AW101', 0, 1]]],
-    ['pad-4', [['AW101', 0, 5]]],
+    ['qux-4', [['AW101', 0, 5]]],
     [
       '  foo   bar  ',
       [
@@ -129,13 +129,13 @@ describe('syntax errors reach the ResolvedLook (sintaxe 7.6, D88)', () => {
 
 describe('bad part dropped, the rest kept (R42)', () => {
   it.each<[string, Diag[]]>([
-    // pad-4 and bg-raised are unknown here, so each is an AW101 beside AW002.
+    // foo and qux-4 are unknown names, so each is an AW101 beside AW002.
     [
-      'pad-4 bg-raised)',
+      'foo qux-4)',
       [
-        ['AW101', 0, 5],
-        ['AW101', 6, 15],
-        ['AW002', 15, 16],
+        ['AW101', 0, 3],
+        ['AW101', 4, 9],
+        ['AW002', 9, 10],
       ],
     ],
     ['hover(pad-2))', [['AW002', 12, 13]]],
@@ -158,11 +158,11 @@ describe('bad part dropped, the rest kept (R42)', () => {
 
 describe('diagnostic order (R39)', () => {
   it('two diagnostics at the same start come in code order', () => {
-    // hover(bg-raised)pad-4: AW010 and AW101 both start at 16 (sintaxe 7.6).
+    // hover(foo)bar: AW010 and AW101 both start at 10 (sintaxe 7.6).
     // The inside of hover(...) is task 028, so nothing is reported at 6.
-    expect(diagsOf('hover(bg-raised)pad-4')).toStrictEqual([
-      ['AW010', 16, 21],
-      ['AW101', 16, 21],
+    expect(diagsOf('hover(foo)bar')).toStrictEqual([
+      ['AW010', 10, 13],
+      ['AW101', 10, 13],
     ]);
   });
 
@@ -174,6 +174,8 @@ describe('diagnostic order (R39)', () => {
   });
 });
 
+// A fake family: the real ones come with tasks 022 to 027, so these tests never
+// depend on a real class being absent.
 describe('a fake registry (createVocabulary)', () => {
   const vocabulary = createVocabulary([
     {
@@ -183,15 +185,52 @@ describe('a fake registry (createVocabulary)', () => {
           specificity: 2,
           declare: () => [
             { target: 'style', property: 'pad.left', ir: { paddingLeft: 8 } },
+            { target: 'style', property: 'pad.right', ir: { paddingRight: 8 } },
+          ],
+        },
+        {
+          name: 'lines-2',
+          specificity: 1,
+          declare: () => [
+            { target: 'props', property: 'lines', ir: { numberOfLines: 2 } },
+          ],
+        },
+        { name: 'weight-bold', specificity: 1, declare: () => [] },
+      ],
+      freeForms: [
+        {
+          family: 'pad',
+          accepts: {
+            number: true,
+            percent: true,
+            negative: false,
+            color: false,
+          },
+          specificity: 1,
+          declare: (value) => [
+            {
+              target: 'style',
+              property: 'pad.top',
+              ir: { paddingTop: value.kind === 'number' ? value.value : 0 },
+            },
           ],
         },
       ],
-      freeForms: [],
+      reject: (name) =>
+        name === 'pad-17' ? { code: 'AW103', args: ['17', 'pad'] } : undefined,
     },
   ]);
 
   function resolve(look: string) {
     return resolveItems(parseLook(look).items, defaultTheme, vocabulary);
+  }
+
+  function codesAt(look: string) {
+    return resolve(look).diagnostics.map((d) => [
+      d.code,
+      d.position.start,
+      d.position.end,
+    ]);
   }
 
   it('knows only the names the families gave it', () => {
@@ -201,6 +240,67 @@ describe('a fake registry (createVocabulary)', () => {
     expect(
       unknown.map((d) => [d.code, d.position.start, d.position.end]),
     ).toStrictEqual([['AW101', 0, 3]]);
+  });
+
+  it('turns a known class into its declarations (R2)', () => {
+    const { classes, diagnostics } = resolve('pad-x-2');
+    expect(diagnostics).toStrictEqual([]);
+    expect(classes).toStrictEqual([
+      {
+        position: { start: 0, end: 7 },
+        specificity: 2,
+        declarations: [
+          { target: 'style', property: 'pad.left', ir: { paddingLeft: 8 } },
+          { target: 'style', property: 'pad.right', ir: { paddingRight: 8 } },
+        ],
+      },
+    ]);
+  });
+
+  it('keeps a props class on the props target', () => {
+    const [item] = resolve('lines-2').classes;
+    expect(item?.declarations.map((d) => d.target)).toStrictEqual(['props']);
+  });
+
+  it('lets a family reject a name with its own code and span (R21)', () => {
+    // sintaxe 7.6: pad-17 is AW103[0,6).
+    expect(resolve('pad-17').classes).toStrictEqual([]);
+    expect(codesAt('pad-17')).toStrictEqual([['AW103', 0, 6]]);
+  });
+
+  it('reports a negative free value the family does not take as AW008 (R19)', () => {
+    // sintaxe 7.6: w=-5 is AW008[0,4); here the family is pad, 6 characters.
+    expect(resolve('pad=-4').classes).toStrictEqual([]);
+    expect(codesAt('pad=-4')).toStrictEqual([['AW008', 0, 6]]);
+  });
+
+  it('accepts a percent free value when the family declares it (R21)', () => {
+    expect(codesAt('pad=10%')).toStrictEqual([]);
+    expect(resolve('pad=10%').classes).toHaveLength(1);
+  });
+
+  it('tells a family without free value (AW009) from an unknown one (R21)', () => {
+    // sintaxe 7.6: weight=600 is AW009[0,10).
+    expect(codesAt('weight=600')).toStrictEqual([['AW009', 0, 10]]);
+    expect(codesAt('foo=600')).toStrictEqual([['AW101', 0, 7]]);
+  });
+
+  it('suggests the closest family for an unknown free token (R51)', () => {
+    expect(resolve('pab=10').diagnostics[0]?.suggestion).toBe('pad=10');
+  });
+
+  it('answers which families take a free value and a color', () => {
+    expect(vocabulary.findFreeForm('pad')?.accepts.color).toBe(false);
+    expect(vocabulary.findFreeForm('weight')).toBeUndefined();
+  });
+
+  it('reports a bare variant name as AW005 with the hover(...) hint (R16)', () => {
+    const [diagnostic] = resolve('hover').diagnostics;
+    expect([diagnostic?.code, diagnostic?.suggestion]).toStrictEqual([
+      'AW005',
+      'hover(...)',
+    ]);
+    expect(codesAt('hover')).toStrictEqual([['AW005', 0, 5]]);
   });
 
   it('suggests the closest registered name (R51)', () => {
