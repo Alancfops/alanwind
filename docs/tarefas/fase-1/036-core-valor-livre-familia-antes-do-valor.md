@@ -142,7 +142,6 @@ Pelo `resolveLook`, com o tema padrão, posições `[início,fim)`:
   035 entrarem antes, a sessão principal atualiza a branch e resolve o
   conflito antes do revisor.
 - **Variante descartada com valor livre inválido dentro**
-  (`hoover(w=10rem)`, `dark(light(w=10rem))`): a spec não diz se o `AW008`
-  de dentro também sai junto do `AW004` ou do `AW202`. Mantenha o que a 028
-  fizer com qualquer item de dentro de variante descartada e não teste esse
-  caso até a resposta do Alan (ver "Perguntas em aberto" no `README.md`).
+  (`hoover(w=10rem)`, `dark(light(w=10rem))`): só sai o erro da variante
+  (`AW004` ou `AW202`), sem `AW008` de dentro (R76, D200). O QA cobre os
+  dois casos.

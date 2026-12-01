@@ -321,12 +321,7 @@ fora dele.
 
 ## Perguntas em aberto
 
-- **036**: em variante descartada inteira (`hoover(w=10rem)` com `AW004`,
-  `dark(light(w=10rem))` com `AW202`), o `AW008` do valor livre de dentro
-  também sai, ou só o erro da variante? Antes da D197 o parser dava o
-  `AW008` sempre; agora ele depende do resolvedor olhar o item. Até a
-  resposta, a 036 segue o que a 028 fizer com os itens de dentro e não
-  testa o caso.
+Nenhuma. A última virou a D200 (R76).
 
 ## Observações para a orquestração
 

@@ -259,6 +259,7 @@ próprios diferenciais**.
 | D197 | **A família é conferida antes do valor no valor livre.** `=` em família que não aceita valor livre gera `AW009`, seja qual for o valor: `align=left`, `font=mono` e `weight=600` dizem que a classe não aceita `=` (o certo é `align-left`). Família desconhecida com `=` gera `AW101`, também com valor em texto (`foo=abc`). O `AW008` fica para valor inválido em família que aceita `=` (`w=10rem`). O Alan escolheu dizer que o `align` não aceita `=`, e seguiu a recomendação da orquestração no resto. Complementa a R21 e a D192. |
 | D198 | **Número logo depois do prefixo de cor é nome mal escrito.** `bg-30` e `text-0` (um número no lugar do papel) geram `AW101` (classe desconhecida), não `AW102` (papel inexistente): um número não é nome de papel. Segue o espírito da D194 e da D196. O Alan seguiu a recomendação da orquestração. |
 | D199 | **Qualquer resto que começa com dígito depois de `bg-` ou `text-` é nome mal escrito.** Amplia a D198: `bg-1.5`, `bg-030` e `text-2xl` também geram `AW101`, não `AW102`. Regra única: começou com número depois do prefixo de cor, é `AW101`. `border-<n>` continua sendo espessura (R62). O Alan seguiu a recomendação da orquestração. |
+| D200 | **Variante descartada inteira só mostra o erro da variante.** Quando a variante inteira é descartada, por nome desconhecido (`hoover(w=10rem)` dá só `AW004`) ou por condições impossíveis (`dark(light(w=10rem))` dá só `AW202`), os itens de dentro não geram diagnóstico próprio (nem `AW008`, nem `AW101`). Segue a regra da variante não fechada, em que só sai o `AW001` (D188). O Alan seguiu a recomendação da orquestração. |
 
 ### 3.1 Alvo técnico de referência (Expo SDK 58)
 
@@ -679,6 +680,8 @@ Pode esperar:
   restavam (D68, ADR 0001): o nome alanwind é definitivo (D121).
 - 2026-12-01 (Claude Code): resto que começa com dígito depois de `bg-`
   ou `text-` gera `AW101` (D199). O Alan reaprovou `sintaxe.md` (R75).
+- 2026-12-01 (Claude Code): variante descartada inteira só mostra o erro da
+  variante, sem diagnóstico dos itens de dentro (D200).
 
 ## 11. Vocabulário base (rascunho em construção)
 
