@@ -1,11 +1,11 @@
 # Spec: sintaxe do look
 
 Status: **em revisão** (aprovada pelo Alan em 2026-12-01 depois da D185 e da
-D188; volta a revisão com a D192 a D194) · Decisões de origem: D7, D13,
+D188; volta a revisão com a D192 a D194 e a D196) · Decisões de origem: D7, D13,
 D15 a D20,
 D23, D26 a D31, D33 a D38, D41 a D45, D49, D58, D59, D61 a D63, D66, D77, D78,
 D82 a D89, D91 a D98, D100 a D106, D110, D117, D118, D122 a D127, D129, D131,
-D133 a D140, D144 a D146, D149, D185, D188, D192 a D194
+D133 a D140, D144 a D146, D149, D185, D188, D192 a D194, D196
 
 Gramática do `look`: tokens, variantes aninháveis, valor livre com `=`,
 opacidade, atalhos, vocabulário da fase 1, regra de conflito e diagnósticos.
@@ -333,6 +333,10 @@ Fica de fora (outras specs):
   próximo da escala: `w-17` → `w-16`, `pad-x-20` → `pad-x-16` (D193).
 - **R72.** `AW103` vale só para inteiro sem zero à esquerda. Sufixo mal escrito
   (`w-017`, `w-1.5`) DEVE gerar `AW101` (D194).
+- **R73.** Em `type-*`, só sufixo no formato `Nxl` fora da escala
+  (`type-4xl`) DEVE gerar `AW103`. Outro sufixo (`type-lgg`, `type-huge`) e
+  `type-` vazio DEVEM gerar `AW101`, com a sugestão da R51 quando houver
+  (`type-lgg` → `type-lg`) (D196).
 
 ## 4. Gramática (EBNF)
 

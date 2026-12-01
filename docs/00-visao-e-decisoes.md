@@ -255,6 +255,7 @@ próprios diferenciais**.
 | D193 | **`AW103` em escala numérica sugere o valor mais próximo da escala.** Número inteiro fora da escala de 0 a 16 de `pad`, `margin`, `gap`, `w`, `h` e `size` gera `AW103` com sugestão da mesma classe no valor mais próximo da escala: `w-17` → `w-16`, `pad-17` → `pad-16`. Casos que a spec já fixa (`border-3` → `border=3`) não mudam. O Alan seguiu a recomendação da orquestração. Complementa a D127. |
 | D194 | **`AW103` só para número bem escrito.** O `AW103` vale para um inteiro sem zero à esquerda fora da escala (`w-17`). Sufixo mal escrito, como `w-017` ou `w-1.5`, não é valor da escala: gera `AW101` (classe desconhecida). O Alan seguiu a recomendação da orquestração. |
 | D195 | **A PR única da fase 1 entra com merge commit.** A PR `feature/fase-1` → `develop` (D191) não é espremida num commit só (squash): entra com merge commit, para a `develop` guardar um commit por tarefa e dar para achar ou desfazer uma tarefa. Exceção à regra de squash do `CLAUDE.md` só para essa PR. O Alan seguiu a recomendação da orquestração. |
+| D196 | **`AW103` na escala por nome só para nome no formato da escala.** Em `type-*`, só sufixo no formato `Nxl` fora da escala (`type-4xl`, `type-5xl`) gera `AW103`. Outro sufixo (`type-lgg`, `type-huge`) gera `AW101` com a sugestão da R51 (`type-lgg` → `type-lg`), e `type-` vazio gera `AW101`. Segue o espírito da D194. O Alan seguiu a recomendação da orquestração. |
 
 ### 3.1 Alvo técnico de referência (Expo SDK 58)
 
@@ -666,6 +667,8 @@ Pode esperar:
   integração, `feature/fase-1`, com uma PR só (D191).
 - 2026-12-01 (Claude Code): `AW009` sem sugestão (D192), sugestão e alcance
   do `AW103` (D193, D194) e merge commit na PR da fase 1 (D195).
+- 2026-12-01 (Claude Code): `AW103` na escala por nome do `type` só para o
+  formato `Nxl` (D196).
 
 ## 11. Vocabulário base (rascunho em construção)
 
